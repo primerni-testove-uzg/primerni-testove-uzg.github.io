@@ -154,11 +154,14 @@
   .back:hover{border-color:var(--teal);color:var(--teal)}
   .score-so-far{font-size:.9rem;font-weight:700;color:var(--muted)}
   .score-so-far b{color:var(--teal)}
+  .timer{font-weight:800;font-size:.95rem;color:var(--teal);background:var(--teal-soft);border:1px solid var(--teal);border-radius:999px;padding:6px 14px;white-space:nowrap;font-variant-numeric:tabular-nums}
+  .timer.low{color:var(--red);background:var(--red-soft);border-color:var(--red)}
+  @media (max-width:480px){.progress-label span{display:none}.timer{padding:5px 10px;font-size:.88rem}}
   .test-title{font-size:.82rem;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:var(--amber);margin:0 0 6px;line-height:1.5}
   .view-title{font-family:"Spectral",serif;font-size:clamp(1.5rem,4.5vw,2.1rem);line-height:1.25;margin:0 0 10px;font-weight:700;overflow-wrap:break-word}
   .view-sub{color:var(--muted);line-height:1.6;margin:0 0 20px}
 
-  .progress-row{display:flex;align-items:center;gap:14px;margin:14px 0 24px}
+  .progress-row{display:flex;align-items:center;gap:14px;margin:6px 0 24px;position:sticky;top:0;z-index:5;background:var(--bg);padding:10px 0}
   .progress-label{font-weight:800;font-size:.95rem;white-space:nowrap}
   .progress-label span{color:var(--muted);font-weight:600}
   .bar{flex:1;height:10px;background:var(--surface2);border-radius:999px;overflow:hidden}
@@ -183,6 +186,10 @@
   .primary:disabled{opacity:.4;cursor:not-allowed}
   .secondary{flex:1;min-width:min(200px,100%);background:var(--surface);color:var(--ink);border:2px solid var(--line);border-radius:999px;padding:14px 28px;font-size:1.02rem;font-weight:800}
   .secondary:hover{border-color:var(--teal);color:var(--teal)}
+  #quiz .primary{flex:1 1 170px;min-width:min(170px,100%);padding:16px 18px}
+  #quiz .prev-btn{flex:.7 1 150px;min-width:min(150px,100%);padding:14px 18px}
+  #quiz .prev-btn:disabled{opacity:.4;cursor:not-allowed}
+  #quiz .prev-btn:disabled:hover{border-color:var(--line);color:var(--ink)}
   .hint{margin-top:16px;color:var(--muted);font-size:.86rem;text-align:center}
   .cross-link{margin-top:18px;text-align:center}
   .cross-link a{color:var(--teal);font-weight:800;font-size:.95rem;text-decoration:underline;text-underline-offset:3px}
@@ -191,6 +198,7 @@
   .q-source a:hover{text-decoration:underline}
   .mixed-intro{background:var(--teal-soft);border:1px solid var(--teal);border-radius:18px;padding:20px 22px;line-height:1.65;margin-top:18px}
   .mixed-intro p{margin:0}
+  .mixed-intro p+p{margin-top:10px}
   .coverage{display:flex;flex-wrap:wrap;gap:8px;list-style:none;margin:14px 0 0;padding:0}
   .coverage a{display:inline-block;background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:6px 12px;color:var(--teal);font-weight:700;font-size:.86rem;text-decoration:none}
   .coverage a:hover{border-color:var(--teal)}
@@ -496,12 +504,13 @@
     <div class="progress-row">
       <div class="progress-label" id="progressLabel"></div>
       <div class="bar" role="progressbar" aria-label="Напредък" aria-valuemin="0" aria-valuemax="20" id="progressBar"><i id="progressFill"></i></div>
+      <div class="timer" id="quizTimer" role="timer" aria-label="Оставащо време"></div>
     </div>
     <div class="qcard">
       <p class="q-source"><a id="qSourceLink" href="#/"></a></p>
       <p class="qtext" id="qText"></p>
       <div class="options" id="options"></div>
-      <div class="actions"><button class="primary" type="button" id="btnMain" disabled>Следващ въпрос →</button></div>
+      <div class="actions"><button class="secondary prev-btn" type="button" id="btnPrevQ" disabled>← Предишен въпрос</button><button class="primary" type="button" id="btnMain">Следващ въпрос →</button></div>
       <p class="hint" id="hint">Избери един отговор и продължи. Верните отговори и обясненията ще видиш след предаването на теста.</p>
     </div>
     <p class="cross-link"><a id="quizToLecture" href="#/"></a></p>
@@ -740,11 +749,12 @@ var EXTRA = null; /* допълнителната информация се па
 var LETTERS = ["А","Б","В","Г"];
 var state = { section:null, disc:0, lecture:0, slide:0, bookPage:0, extraItem:null, extraPage:0,
               chapterPool:null, exercise:null, resultSaved:false,
-              idx:0, selected:-1, answers:[], questions:[] };
+              idx:0, selected:-1, answers:[], questions:[], deadline:0, timerId:null, timeUp:false };
 
 function $(id){ return document.getElementById(id); }
 function el(tag, cls, text){ var e=document.createElement(tag); if(cls)e.className=cls; if(text!=null)e.textContent=text; return e; }
 function show(id){
+  if(id!=="quiz")stopQuizTimer();
   ["home","discipline","quiz","result","reader","book","extra","exercise","results"].forEach(function(s){ $(s).classList.toggle("hidden", s!==id); });
   window.scrollTo({top:0,left:0,behavior:"instant"});
 }
@@ -1330,6 +1340,7 @@ function renderMixedIntroBody(disc){
   var box=$("mixedIntro"); box.innerHTML="";
   if (isTopicDisc(disc)){
     box.appendChild(el("p",null,"Смесен тест от точно 35 въпроса — по 2 въпроса от всяка от 14-те теми, а 7 теми, въртящо се при всеки нов тест, получават и по трети въпрос. Когато темата има и глава, и презентация, въпросите се редуват между двата файла (по един от всеки, а третият — ту от главата, ту от презентацията); за теми 10, 11 и 14 всички въпроси са от главата. Въпросите се избират случайно от банката ("+bankSize(disc)+" въпроса), редът на въпросите и на вариантите се разбърква, а в рамките на сесията въпросите не се повтарят, докато банката позволява. След завършване можеш веднага да генерираш нов тест."));
+    box.appendChild(el("p",null,"Времето за целия тест е 70 минути (по 2 минути на въпрос); при изтичането му тестът се предава автоматично с дадените дотогава отговори. До предаването можеш свободно да се връщаш назад с бутона „Предишен въпрос“ и да променяш вече дадени отговори."));
     var covT=el("ul","coverage");
     disc.lectures.forEach(function(lec){
       var li=el("li");
@@ -1341,6 +1352,7 @@ function renderMixedIntroBody(disc){
   }
   if (disc.perChapterTests){
     box.appendChild(el("p",null,"Тук тестът е отделно за всяка глава, не смесен: избери глава и ще получиш точно 20 въпроса само от нея, избрани случайно от банка от 40 въпроса за главата. Редът на въпросите и на вариантите се разбърква, а в рамките на сесията въпросите не се повтарят, докато банката на главата се изчерпи. След завършване можеш веднага да генерираш нов тест по същата глава."));
+    box.appendChild(el("p",null,"Времето за целия тест е 40 минути (по 2 минути на въпрос); при изтичането му тестът се предава автоматично с дадените дотогава отговори. До предаването можеш свободно да се връщаш назад с бутона „Предишен въпрос“ и да променяш вече дадени отговори."));
     var covC=el("ul","coverage");
     disc.tests.forEach(function(pool){
       var li=el("li");
@@ -1357,6 +1369,7 @@ function renderMixedIntroBody(disc){
     : base>=1 ? ("по "+base+(base===1 ? " въпрос" : " въпроса")+" от всяка лекция, а "+rest+(disc.mixedRotation ? " лекции, въртящо се при всеки нов тест," : " случайно избрани лекции")+" получават и по още един въпрос")
     : "балансирано от всяка лекция";
   box.appendChild(el("p",null,"Смесен тест от точно "+size+" въпроса — "+per+", общо от всички "+disc.lectures.length+" лекции на дисциплината. Въпросите се избират случайно от банката ("+bankSize(disc)+" въпроса), редът на въпросите и на вариантите се разбърква и всеки следващ тест е с различни въпроси. След завършване можеш веднага да генерираш нов тест."));
+  box.appendChild(el("p",null,"Времето за целия тест е "+(size*2)+" минути (по 2 минути на въпрос); при изтичането му тестът се предава автоматично с дадените дотогава отговори. До предаването можеш свободно да се връщаш назад с бутона „Предишен въпрос“ и да променяш вече дадени отговори."));
   var cov=el("ul","coverage");
   disc.lectures.forEach(function(lec){
     var li=el("li");
@@ -1723,7 +1736,7 @@ function generateChapterQuestions(disc, pool){
   return picked;
 }
 function startTest(di, poolIdx){
-  state.disc=di; state.section="tests"; state.idx=0; state.selected=-1; state.resultSaved=false;
+  state.disc=di; state.section="tests"; state.idx=0; state.selected=-1; state.resultSaved=false; state.timeUp=false;
   state.chapterPool=(poolIdx==null ? null : poolIdx);
   var disc=curDisc();
   var pool=state.chapterPool==null ? null : disc.tests[state.chapterPool];
@@ -1759,6 +1772,7 @@ function startTest(di, poolIdx){
   }
   show("quiz");
   renderQuestion();
+  startQuizTimer();
 }
 function startMixedTest(di){ startTest(di,null); }
 function startChapterTest(di, poolIdx){ startTest(di,poolIdx); }
@@ -1774,6 +1788,34 @@ function answeredCount(){ return state.answers.filter(function(x){return x>=0;})
 function updateAnsweredCounter(){
   var total=state.questions.length, done=answeredCount();
   $("scoreSoFar").innerHTML = done ? ("Отговорени: <b>"+done+" от "+total+"</b>") : "";
+}
+/* Общ таймер за целия тест: по 2 минути на въпрос (20 въпроса = 40 мин,
+   35 въпроса = 70 мин), без ограничение за отделен въпрос. При изтичане
+   тестът се предава автоматично с дадените дотогава отговори. */
+function fmtClock(sec){
+  sec=Math.max(0,sec);
+  var h=Math.floor(sec/3600), m=Math.floor(sec%3600/60), s=sec%60;
+  function two(n){ return (n<10?"0":"")+n; }
+  return (h ? h+":"+two(m) : m)+":"+two(s);
+}
+function startQuizTimer(){
+  stopQuizTimer();
+  state.deadline=Date.now()+state.questions.length*2*60*1000;
+  tickQuizTimer();
+  state.timerId=setInterval(tickQuizTimer,250);
+}
+function stopQuizTimer(){
+  if(state.timerId){ clearInterval(state.timerId); state.timerId=null; }
+}
+function tickQuizTimer(){
+  if(!state.deadline)return;
+  if($("quiz").classList.contains("hidden")){ stopQuizTimer(); return; }
+  var remain=Math.ceil((state.deadline-Date.now())/1000);
+  var t=$("quizTimer");
+  t.textContent="Време: "+fmtClock(remain);
+  t.classList.toggle("low",remain<=300);
+  t.setAttribute("aria-label","Оставащо време: "+fmtClock(remain));
+  if(remain<=0){ stopQuizTimer(); state.timeUp=true; showResult(); }
 }
 function renderQuestion(){
   var q=state.questions[state.idx], total=state.questions.length;
@@ -1804,10 +1846,14 @@ function renderQuestion(){
   var last=state.idx===total-1;
   var btn=$("btnMain");
   btn.textContent=last ? "Предай теста →" : "Следващ въпрос →";
-  btn.disabled=state.selected<0;
+  btn.disabled=false;
+  $("btnPrevQ").disabled=state.idx===0;
+  var unanswered=total-answeredCount();
   $("hint").textContent=last
-    ? "Това е последният въпрос. След предаването ще видиш резултата, верните отговори и обясненията."
-    : "Избери един отговор и продължи. Верните отговори и обясненията ще видиш след предаването на теста.";
+    ? (unanswered
+      ? "Това е последният въпрос. Имаш "+plural(unanswered,"въпрос","въпроса")+" без отговор — можеш да се върнеш назад с „Предишен въпрос“ или да предадеш теста така."
+      : "Това е последният въпрос. След предаването ще видиш резултата, верните отговори и обясненията.")
+    : "Избери отговор и продължи. С „Предишен въпрос“ можеш да се върнеш и да промениш вече даден отговор. Верните отговори и обясненията ще видиш след предаването на теста.";
 }
 function select(i){
   state.selected=i;
@@ -1821,12 +1867,17 @@ function select(i){
   $("btnMain").disabled=false;
 }
 function advance(){
-  if(state.selected<0)return;
-  state.answers[state.idx]=state.selected;
+  if(state.selected>=0)state.answers[state.idx]=state.selected;
   if(state.idx<state.questions.length-1){ state.idx++; renderQuestion(); window.scrollTo(0,0); }
   else showResult();
 }
+function goPrevQuestion(){
+  if(state.idx<=0)return;
+  if(state.selected>=0)state.answers[state.idx]=state.selected;
+  state.idx--; renderQuestion(); window.scrollTo(0,0);
+}
 function showResult(){
+  stopQuizTimer();
   var disc=curDisc(), total=state.questions.length, pool=curPool();
   var score=correctCount(), pct=Math.round(score/total*100);
   if(!state.resultSaved){
@@ -1857,7 +1908,7 @@ function showResult(){
   else if(pct>=45){title="Има още за учене";text="Не се отказвай — разгледай обясненията към сгрешените въпроси и генерирай нов тест.";}
   else{title="Започни отначало, спокойно";text="Материалът има нужда от още един прочит. Прегледай грешките по-долу, върни се към лекциите и генерирай нов тест.";}
   $("resultTitle").textContent=title;
-  $("resultText").textContent="Резултат: "+score+" от "+total+" ("+pct+"%). "+text;
+  $("resultText").textContent=(state.timeUp ? "Времето изтече и тестът беше предаден автоматично. " : "")+"Резултат: "+score+" от "+total+" ("+pct+"%). "+text;
   $("btnRetry").textContent=pool ? "⟳ Генерирай нов тест по глава "+pool.num : "⟳ Генерирай нов тест";
   if (pool){
     var pli=lectureIndexById(state.disc,pool.lecId,pool.num);
@@ -1887,13 +1938,13 @@ function showResult(){
     var isRight=state.answers[i]===q.a;
     var item=el("article","wrong-item "+(isRight ? "is-correct" : "is-wrong"));
     var wq=el("p","wq");
-    wq.appendChild(el("span","verdict-tag",isRight ? "✓ Вярно" : "✗ Грешно"));
+    wq.appendChild(el("span","verdict-tag",isRight ? "✓ Вярно" : (state.answers[i]<0 ? "✗ Без отговор" : "✗ Грешно")));
     wq.appendChild(el("span",null,"Въпрос "+(i+1)));
     wq.appendChild(document.createTextNode(q.q));
     item.appendChild(wq);
     var yours=el("div","ans-line yours"+(isRight ? " right-answer" : ""));
     yours.appendChild(el("span","tag","Твоят отговор"));
-    yours.appendChild(el("span",null,LETTERS[state.answers[i]]+". "+q.o[state.answers[i]]));
+    yours.appendChild(el("span",null,state.answers[i]>=0 ? LETTERS[state.answers[i]]+". "+q.o[state.answers[i]] : "Без отговор"));
     item.appendChild(yours);
     var right=el("div","ans-line right");
     right.appendChild(el("span","tag","Верен отговор"));
@@ -2878,6 +2929,8 @@ $("btnClearYes").addEventListener("click",function(){
   renderResults();
 });
 $("btnMain").addEventListener("click",advance);
+$("btnPrevQ").addEventListener("click",goPrevQuestion);
+document.addEventListener("visibilitychange",function(){ if(!document.hidden && state.timerId)tickQuizTimer(); });
 $("btnRetry").addEventListener("click",function(){
   startTest(state.disc,state.chapterPool);
 });
@@ -2916,6 +2969,8 @@ document.addEventListener("keydown",function(ev){
     var k=ev.key.toLowerCase();
     var map={"1":0,"2":1,"3":2,"4":3,"a":0,"b":1,"c":2,"d":3};
     if(k in map)select(map[k]);
+    else if(k==="arrowleft")goPrevQuestion();
+    else if(k==="arrowright" && state.idx<state.questions.length-1)advance();
     else if(k==="enter" && !$("btnMain").disabled && document.activeElement.tagName!=="BUTTON"){
       ev.preventDefault(); /* иначе Enter натиска и фокусирания бутон втори път и прескача въпрос */
       $("btnMain").click();
