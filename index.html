@@ -368,16 +368,6 @@
   .results-btn:hover{background:var(--teal-dark)}
   @media (prefers-color-scheme:dark){.results-btn:hover{background:var(--teal);filter:brightness(1.1)}}
   .results-hint{color:var(--muted);font-weight:700;font-size:.92rem}
-  .mistakes-btn{display:inline-block;background:var(--amber-soft);border:2px solid var(--amber);color:var(--amber);border-radius:999px;padding:9px 20px;font-weight:800;font-size:.98rem;text-decoration:none}
-  .mistakes-btn:hover{background:var(--amber);color:#fff}
-  @media (prefers-color-scheme:dark){.mistakes-btn:hover{color:#241a05}}
-  .mistakes-box{margin-top:26px}
-  .mistakes-row{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:16px 20px;margin-bottom:12px}
-  .mistakes-row .m-name{font-weight:800;line-height:1.4;overflow-wrap:break-word}
-  .mistakes-row .m-meta{display:block;color:var(--muted);font-weight:700;font-size:.92rem;margin-top:3px}
-  .mistakes-row .mistakes-btn{flex:0 0 auto}
-  .result-mistakes{line-height:1.65;color:var(--muted);font-weight:700}
-  .result-mistakes a{color:var(--amber);font-weight:800}
   .hist-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(170px,100%),1fr));gap:16px;margin:22px 0 8px}
   .hist-stat{background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:22px;box-shadow:var(--shadow)}
   .hist-stat b{display:block;font-family:"Spectral",serif;font-size:2.1rem;line-height:1;color:var(--teal);margin-bottom:8px}
@@ -429,7 +419,6 @@
     <p class="site-subtitle">Лекции и примерни тестове – Управление на здравните грижи</p>
     <p class="install-row hidden" id="installRow"><button type="button" class="install-btn" id="installBtn">Инсталирай приложението</button></p>
     <p class="results-row"><a class="results-btn" href="#/rezultati">Моите резултати</a><span class="results-hint" id="resultsHint"></span></p>
-    <p class="results-row"><a class="mistakes-btn" href="#/greshki">Повтори грешките</a><span class="results-hint" id="mistakesHint"></span></p>
     <input class="search" type="search" id="search" placeholder="Търси лекция, глава, презентация, тест, конспект, упражнение, приложение, книга или казуси…" aria-label="Търсене във всички дисциплини">
     <div id="disciplineList" class="disc-cards"></div>
     <div id="searchResults" class="hidden">
@@ -437,7 +426,7 @@
       <div class="cards" id="searchCards"></div>
       <p class="no-results hidden" id="noResults">Няма съвпадение с търсенето. Опитай с друга дума.</p>
     </div>
-    <p class="foot">Въпросите са съставени по съдържанието на лекциите и се подбират случайно от банката на дисциплината, а по медицинска статистика — от банката на съответната глава. Верните отговори и обясненията се показват едва след предаването на теста. Сбърканите въпроси влизат в лична опашка за повторение само на това устройство и се връщат в следващи тестове по същата дисциплина.</p>
+    <p class="foot">Въпросите са съставени по съдържанието на лекциите и се подбират случайно от банката на дисциплината, а по медицинска статистика — от банката на съответната глава. Верните отговори и обясненията се показват едва след предаването на теста.</p>
     <p class="foot foot-note">Сайтът събира само анонимна обобщена статистика за ползването си.</p>
   </section>
 
@@ -546,7 +535,6 @@
       <button class="primary" type="button" id="btnRetry"></button>
       <button class="secondary" type="button" id="btnNext"></button>
     </div>
-    <p class="result-mistakes" id="resultMistakes"></p>
     <p class="cross-link"><a id="resultToLecture" href="#/"></a></p>
     <p class="cross-link"><a href="#/rezultati">Виж историята на резултатите си →</a></p>
   </section>
@@ -708,34 +696,17 @@
     <p class="source">История на резултатите</p>
     <h2 class="disc-page-title">Моите резултати</h2>
     <p class="lead">Всеки предаден тест се записва тук — с дата, резултат и пълен преглед на верните и грешните отговори. Историята се пази само на това устройство, без регистрация, и никой друг не я вижда.</p>
-    <div class="mistakes-box" id="mistakesBox"></div>
     <div id="histContent"></div>
     <div class="clear-row hidden" id="histClearWrap">
       <button class="danger-btn" type="button" id="btnClearHistory">Изчисти историята</button>
       <div class="confirm-row hidden" id="clearConfirm" role="alertdialog" aria-label="Потвърждение за изчистване на историята">
-        <p><strong>Да изтрия ли цялата история?</strong><br>Всички записани резултати, прегледи и опашката за повторение на грешките на това устройство ще бъдат премахнати завинаги.</p>
+        <p><strong>Да изтрия ли цялата история?</strong><br>Всички записани резултати и прегледи на това устройство ще бъдат премахнати завинаги.</p>
         <button class="confirm-yes" type="button" id="btnClearYes">Да, изчисти</button>
         <button class="confirm-no" type="button" id="btnClearNo">Отказ</button>
       </div>
     </div>
   </section>
 
-  <!-- ===== ПОВТОРИ ГРЕШКИТЕ: опашка само на това устройство ===== -->
-  <section id="mistakes" class="hidden" aria-label="Повтори грешките">
-    <nav class="crumbs" aria-label="Навигация">
-      <a href="#/">Начало</a><span class="sep">/</span>
-      <a href="#/greshki">Повтори грешките</a>
-    </nav>
-    <div class="top-row">
-      <a class="back" href="#/">← Всички дисциплини</a>
-      <div class="score-so-far" id="mistakesCount"></div>
-    </div>
-    <p class="source">Лична опашка за повторение</p>
-    <h2 class="disc-page-title">Повтори грешките</h2>
-    <p class="lead">Сбърканите въпроси от предадените тестове влизат тук и се връщат в следващите тестове по същата дисциплина — до една четвърт от въпросите в обикновения тест са готови за повторение грешки, смесени с нови въпроси. При вярно повторение въпросът се отлага за по-дълъг интервал, а след две верни повторения напуска опашката; при нова грешка остава за следващия тест. Опашката се пази само на това устройство, без регистрация.</p>
-    <div id="mistakesContent"></div>
-    <p class="cross-link"><a href="#/rezultati">Виж историята на резултатите си →</a></p>
-  </section>
 
 </main>
 
@@ -768,13 +739,13 @@ var BOOK = null; /* зарежда се едва при първо отваря�
 var EXTRA = null; /* допълнителната информация се парсва едва при първо отваряне */
 var LETTERS = ["А","Б","В","Г"];
 var state = { section:null, disc:0, lecture:0, slide:0, bookPage:0, extraItem:null, extraPage:0,
-              chapterPool:null, exercise:null, resultSaved:false, mistakesOnly:false, lastQueueInfo:null,
+              chapterPool:null, exercise:null, resultSaved:false,
               idx:0, selected:-1, answers:[], questions:[] };
 
 function $(id){ return document.getElementById(id); }
 function el(tag, cls, text){ var e=document.createElement(tag); if(cls)e.className=cls; if(text!=null)e.textContent=text; return e; }
 function show(id){
-  ["home","discipline","quiz","result","reader","book","extra","exercise","results","mistakes"].forEach(function(s){ $(s).classList.toggle("hidden", s!==id); });
+  ["home","discipline","quiz","result","reader","book","extra","exercise","results"].forEach(function(s){ $(s).classList.toggle("hidden", s!==id); });
   window.scrollTo({top:0,left:0,behavior:"instant"});
 }
 /* ---------- Addresses (hash routes) ----------
@@ -812,7 +783,6 @@ function discHash(disc){ return "#/"+disc.id; }
 function sectionHash(disc, section){ return "#/"+disc.id+"/"+(section==="tests" ? "testove" : section==="konspekt" ? "konspekt" : section==="extra" ? "dopalnitelna-informatsiya" : section==="exercises" ? "uprazhneniya" : "lekcii"); }
 function sectionName(section){ return section==="tests" ? "Тестове" : section==="konspekt" ? "Конспект" : section==="extra" ? "Допълнителна информация" : section==="exercises" ? "Упражнения" : "Лекции"; }
 function mixedHash(disc){ return sectionHash(disc,"tests")+"/smesen"; }
-function mistakesHash(disc){ return sectionHash(disc,"tests")+"/greshki"; }
 function isChapterDisc(disc){ return !!(disc && disc.chapterLectures); }
 function isTopicDisc(disc){ return !!(disc && disc.topicFiles); }
 function testSize(disc){ return disc.mixedTestSize || 20; }
@@ -997,7 +967,6 @@ function router(){
   var parts = location.hash.replace(/^#\/?/,"").split("/").filter(function(x){ return x!==""; });
   if (!parts.length){ state.section=null; renderHome(); show("home"); document.title="Самообучение – лекции и тестове"; return; }
   if (parts[0]==="rezultati"){ state.section=null; renderResults(); show("results"); document.title="Моите резултати · Самообучение – лекции и тестове"; return; }
-  if (parts[0]==="greshki"){ state.section=null; renderMistakes(); show("mistakes"); document.title="Повтори грешките · Самообучение – лекции и тестове"; return; }
   var di = discIndexById(parts[0]);
   if (di<0){ replaceHash("#/"); state.section=null; renderHome(); show("home"); return; }
   var disc = DISCIPLINES[di];
@@ -1016,7 +985,7 @@ function router(){
     return;
   }
   if (section==="tests"){
-    if (parts[2]==="greshki"){ state.section="tests"; startMistakesTest(di); return; }
+    if (parts[2]==="greshki"){ renderDiscipline(di,"tests"); return; }
     if (disc.perChapterTests){
       /* тест отделно за всяка глава: адресът носи id-то на главата
          (приемат се и „glava-12“ / „12“) */
@@ -1396,27 +1365,13 @@ function renderMixedIntroBody(disc){
   });
   box.appendChild(cov);
 }
-function renderMixedIntro(disc){
-  renderMixedIntroBody(disc);
-  var box=$("mixedIntro");
-  var p=el("p",null,"Сбърканите въпроси влизат в лична опашка за повторение само на това устройство: в следващите тестове по дисциплината до една четвърт от въпросите са готови за повторение грешки, смесени с нови. След две верни повторения въпросът напуска опашката. ");
-  var n=mistakesCount(disc);
-  if(n>0){
-    var a=el("a",null,"Повтори грешките ("+waitingLabel(n)+") →");
-    a.href=mistakesHash(disc);
-    p.appendChild(a);
-  }
-  box.appendChild(p);
-}
+function renderMixedIntro(disc){ renderMixedIntroBody(disc); }
 function renderDiscList(){
   var di=state.disc, disc=DISCIPLINES[di], section=state.section;
   var q=$("discSearch").value.trim().toLowerCase();
   var box=$("discCards"); box.innerHTML="";
   var visible=0;
   if (section==="tests"){
-    if (mistakesCount(disc)>0 && (!q || "повтори грешките повторение".indexOf(q)!==-1)){
-      visible++; box.appendChild(mistakesCard(di));
-    }
     if (disc.perChapterTests){
       disc.tests.forEach(function(pool){
         var hay=(disc.name+" тест по глава "+pool.num+" "+pool.title).toLowerCase();
@@ -1767,20 +1722,14 @@ function generateChapterQuestions(disc, pool){
   picked.forEach(function(q){ lastTestKeys[disc.id+":"+pk][q.key]=true; });
   return picked;
 }
-function startTest(di, poolIdx, mistakesOnly){
+function startTest(di, poolIdx){
   state.disc=di; state.section="tests"; state.idx=0; state.selected=-1; state.resultSaved=false;
-  state.mistakesOnly=!!mistakesOnly; state.lastQueueInfo=null;
   state.chapterPool=(poolIdx==null ? null : poolIdx);
   var disc=curDisc();
   var pool=state.chapterPool==null ? null : disc.tests[state.chapterPool];
-  state.questions=state.mistakesOnly ? generateMistakesQuestions(disc)
-    : pool ? generateChapterQuestions(disc,pool) : generateMixedQuestions(disc);
-  if(!state.questions.length){
-    replaceHash("#/greshki"); state.section=null; renderMistakes(); show("mistakes");
-    document.title="Повтори грешките · Самообучение – лекции и тестове";
-    return;
-  }
-  if(!state.mistakesOnly) injectDueQuestions(disc,state.questions,pool ? poolKey(pool) : null);
+  state.questions=pool ? generateChapterQuestions(disc,pool) : generateMixedQuestions(disc);
+  if(!state.questions.length){ renderDiscipline(di,"tests"); return; }
+  injectDueQuestions(disc,state.questions,pool ? poolKey(pool) : null);
   lastTestKeys[disc.id]={};
   state.questions.forEach(function(q){ lastTestKeys[disc.id][q.key]=true; });
   if(pool){
@@ -1788,16 +1737,14 @@ function startTest(di, poolIdx, mistakesOnly){
     state.questions.forEach(function(q){ lastTestKeys[disc.id+":"+poolKey(pool)][q.key]=true; });
   }
   state.answers=state.questions.map(function(){ return -1; });
-  document.title=(state.mistakesOnly ? "Повтори грешките" : pool ? "Тест по глава "+pool.num : "Смесен тест")+" · "+disc.name;
+  document.title=(pool ? "Тест по глава "+pool.num : "Смесен тест")+" · "+disc.name;
   $("crumbQuizDisc").textContent = disc.name;
   $("crumbQuizDisc").href = discHash(disc);
   $("crumbQuizTests").href = sectionHash(disc,"tests");
   $("backQuiz").href = sectionHash(disc,"tests");
-  $("crumbQuizTest").textContent = state.mistakesOnly ? "Повтори грешките" : pool ? "Тест по глава "+pool.num : "Смесен тест";
-  $("crumbQuizTest").href = state.mistakesOnly ? mistakesHash(disc) : pool ? chapterTestHash(disc,pool) : mixedHash(disc);
-  $("quizTitle").textContent = state.mistakesOnly
-    ? disc.name+" · Повтори грешките · "+state.questions.length+(state.questions.length===1 ? " въпрос" : " въпроса")+" само от сбърканите"
-    : pool
+  $("crumbQuizTest").textContent = pool ? "Тест по глава "+pool.num : "Смесен тест";
+  $("crumbQuizTest").href = pool ? chapterTestHash(disc,pool) : mixedHash(disc);
+  $("quizTitle").textContent = pool
     ? disc.name+" · Тест по глава "+pool.num+" · 20 въпроса само от тази глава"
     : isTopicDisc(disc)
     ? disc.name+" · Смесен тест · "+testSize(disc)+" въпроса от всички теми (глави и презентации)"
@@ -1814,7 +1761,6 @@ function startTest(di, poolIdx, mistakesOnly){
   renderQuestion();
 }
 function startMixedTest(di){ startTest(di,null); }
-function startMistakesTest(di){ startTest(di,null,true); }
 function startChapterTest(di, poolIdx){ startTest(di,poolIdx); }
 function curPool(){
   return state.chapterPool==null ? null : curDisc().tests[state.chapterPool];
@@ -1886,17 +1832,17 @@ function showResult(){
   if(!state.resultSaved){
     state.resultSaved=true;
     saveResult(disc,pool,score,total,pct);
-    state.lastQueueInfo=updateMistakeQueue(disc);
+    updateMistakeQueue(disc);
   }
   show("result");
   $("crumbResultDisc").textContent=disc.name;
   $("crumbResultDisc").href=discHash(disc);
   $("crumbResultTests").href=sectionHash(disc,"tests");
   $("backResult").href=sectionHash(disc,"tests");
-  $("crumbResult").textContent=state.mistakesOnly ? "Повтори грешките" : pool ? "Тест по глава "+pool.num : "Смесен тест";
-  $("crumbResult").href=state.mistakesOnly ? mistakesHash(disc) : pool ? chapterTestHash(disc,pool) : mixedHash(disc);
+  $("crumbResult").textContent=pool ? "Тест по глава "+pool.num : "Смесен тест";
+  $("crumbResult").href=pool ? chapterTestHash(disc,pool) : mixedHash(disc);
   $("crumbResultFinal").href=$("crumbResult").href;
-  $("resultTestName").textContent=disc.name+" · "+(state.mistakesOnly ? "Повтори грешките" : pool ? "Тест по глава "+pool.num : "Смесен тест")+" · завършен";
+  $("resultTestName").textContent=disc.name+" · "+(pool ? "Тест по глава "+pool.num : "Смесен тест")+" · завършен";
   $("scoreBig").textContent=score+"/"+total;
   $("scorePct").textContent=pct+"% верни отговора";
   var C=2*Math.PI*74, ring=$("ringFg");
@@ -1912,27 +1858,7 @@ function showResult(){
   else{title="Започни отначало, спокойно";text="Материалът има нужда от още един прочит. Прегледай грешките по-долу, върни се към лекциите и генерирай нов тест.";}
   $("resultTitle").textContent=title;
   $("resultText").textContent="Резултат: "+score+" от "+total+" ("+pct+"%). "+text;
-  var queueLeft=mistakesCount(disc);
-  $("btnRetry").textContent=state.mistakesOnly && queueLeft>0 ? "⟳ Нов тест само от грешките"
-    : pool ? "⟳ Генерирай нов тест по глава "+pool.num : "⟳ Генерирай нов тест";
-  var rm=$("resultMistakes"); rm.innerHTML="";
-  var qi=state.lastQueueInfo;
-  if(qi && qi.wrong>0){
-    rm.appendChild(document.createTextNode(
-      (qi.wrong===1 ? "Сбърканият въпрос влезе" : "Сбърканите въпроси ("+qi.wrong+") влязоха")+
-      " в опашката за повторение и ще се върнат в следващ тест по дисциплината. Чакащи общо: "+qi.remaining+". "));
-  } else if(qi && qi.removed>0){
-    rm.appendChild(document.createTextNode(
-      (qi.removed===1 ? "Един въпрос напусна" : qi.removed+" въпроса напуснаха")+
-      " опашката след две верни повторения. Чакащи общо: "+qi.remaining+". "));
-  } else if(queueLeft>0){
-    rm.appendChild(document.createTextNode("В опашката за повторение по тази дисциплина чакат "+waitingLabel(queueLeft)+". "));
-  }
-  if(queueLeft>0){
-    var rml=el("a",null,"Повтори грешките →");
-    rml.href=mistakesHash(disc);
-    rm.appendChild(rml);
-  }
+  $("btnRetry").textContent=pool ? "⟳ Генерирай нов тест по глава "+pool.num : "⟳ Генерирай нов тест";
   if (pool){
     var pli=lectureIndexById(state.disc,pool.lecId,pool.num);
     $("btnNext").textContent="Към глава "+pool.num+" →";
@@ -2440,7 +2366,7 @@ function countTest(disc,pct){
 }
 
 
-/* ---------- Повтори грешките: лична опашка за повторение ----------
+/* ---------- Връщане на сбърканите въпроси (без видим раздел) ----------
    Сбърканите въпроси от предаден тест влизат в опашка, пазена само в
    localStorage на устройството: записват се само ключът на въпроса в
    банката (лекция/глава:индекс), броят верни повторения и кога е готов
@@ -2450,10 +2376,10 @@ function countTest(disc,pct){
    се с два теста; второ вярно повторение -> напуска опашката; нова
    грешка -> отново готов за следващия тест. В обикновения тест до
    една четвърт от въпросите са готови за повторение грешки, смесени
-   с нови (при тест по глава — само грешки от същата глава). Режимът
-   „Повтори грешките“ прави тест само от чакащите въпроси. */
+   с нови (при тест по глава — само грешки от същата глава). Няма
+   отделен раздел или тест само от грешките — повторението става
+   невидимо, в обикновените тестове. */
 var MISTAKES_KEY="uzg-greshki-v1";
-function waitingLabel(n){ return n===1 ? "1 чакащ въпрос" : n+" чакащи въпроса"; }
 function loadMistakes(){
   try{
     var raw=window.localStorage.getItem(MISTAKES_KEY);
@@ -2518,13 +2444,6 @@ function mistakesFor(disc){
   list.sort(function(a,b){ return (a.due-b.due) || (b.w-a.w) || (a.t-b.t); });
   return list;
 }
-function mistakesCount(disc){ return mistakesFor(disc).length; }
-function mistakesReadyCount(disc){
-  return mistakesFor(disc).filter(function(m){ return m.ready; }).length;
-}
-function totalMistakes(){
-  return DISCIPLINES.reduce(function(n,disc){ return n+mistakesCount(disc); },0);
-}
 function injectDueQuestions(disc,questions,poolPk){
   var total=questions.length;
   if(!total) return questions;
@@ -2562,18 +2481,7 @@ function injectDueQuestions(disc,questions,poolPk){
   if(chosen) shuffle(questions);
   return questions;
 }
-function generateMistakesQuestions(disc){
-  var list=mistakesFor(disc).slice(0,testSize(disc));
-  var picked=[];
-  list.forEach(function(m){
-    var q=mistakeQuestion(disc,m.key);
-    if(q) picked.push(q);
-  });
-  shuffle(picked);
-  return picked;
-}
 function updateMistakeQueue(disc){
-  var info={wrong:0,added:0,removed:0,postponed:0,remaining:0,ready:0};
   try{
     var data=loadMistakes();
     var n=(data.counters[disc.id]||0)+1;
@@ -2586,26 +2494,19 @@ function updateMistakeQueue(disc){
       var right=state.answers[i]===q.a;
       var existing=items[q.key];
       if(!right){
-        info.wrong++;
-        if(!existing) info.added++;
         items[q.key]={s:0,due:n+1,w:(existing && typeof existing.w==="number" ? existing.w+1 : 1),t:Date.now()};
       } else if(existing && q.repeat){
         if((typeof existing.s==="number" ? existing.s : 0)>=1){
           delete items[q.key];
-          info.removed++;
         } else {
           existing.s=1;
           existing.due=n+3;
           existing.t=Date.now();
-          info.postponed++;
         }
       }
     });
     persistMistakes(data);
   }catch(e){ /* опашката никога не трябва да чупи теста */ }
-  info.remaining=mistakesCount(disc);
-  info.ready=mistakesReadyCount(disc);
-  return info;
 }
 /* При първо отваряне с новата версия опашката се пълни и от вече
    записаната история на това устройство: сбъркан въпрос влиза, а
@@ -2644,72 +2545,6 @@ function seedMistakesFromHistory(){
     });
   }catch(e){ /* при проблем опашката просто започва празна */ }
   persistMistakes(data);
-}
-function mistakesCard(di){
-  var disc=DISCIPLINES[di];
-  var n=mistakesCount(disc), ready=mistakesReadyCount(disc);
-  var card=el("a","card wide"); card.href=mistakesHash(disc);
-  card.appendChild(el("span","num",""+n));
-  card.appendChild(el("span","kicker","Повтори грешките"));
-  card.appendChild(el("h3",null,"Тест само от сбърканите въпроси"));
-  var m=el("span","meta");
-  m.appendChild(el("span",null,waitingLabel(n)+(ready<n ? " · "+ready+" готови за повторение сега" : " · готови за повторение")));
-  m.appendChild(el("span","start","Генерирай тест →"));
-  card.appendChild(m);
-  return card;
-}
-function mistakesRow(disc){
-  var n=mistakesCount(disc), ready=mistakesReadyCount(disc);
-  var row=el("div","mistakes-row");
-  var main=el("span");
-  main.appendChild(el("span","m-name",disc.name));
-  main.appendChild(el("span","m-meta",waitingLabel(n)+
-    (ready<n ? " · "+ready+" готови за повторение сега, останалите се връщат след интервал"
-             : " · готови за повторение сега")));
-  row.appendChild(main);
-  var a=el("a","mistakes-btn","Тест само от грешките →");
-  a.href=mistakesHash(disc);
-  row.appendChild(a);
-  return row;
-}
-function renderMistakes(){
-  var box=$("mistakesContent"); box.innerHTML="";
-  var total=totalMistakes();
-  $("mistakesCount").textContent=total ? waitingLabel(total) : "";
-  var withQueue=DISCIPLINES.filter(function(disc){ return mistakesCount(disc)>0; });
-  if(!withQueue.length){
-    var empty=el("div","hist-empty");
-    empty.appendChild(el("b",null,"Няма чакащи грешки"));
-    empty.appendChild(document.createTextNode("Предай тест и сбърканите въпроси ще влязат тук, за да се върнат в следващите тестове по същата дисциплина, докато ги отговориш вярно два пъти при повторение."));
-    box.appendChild(empty);
-    var go=el("p","cross-link");
-    var gl=el("a",null,"Към дисциплините →"); gl.href="#/";
-    go.appendChild(gl); box.appendChild(go);
-    return;
-  }
-  box.appendChild(el("h3","hist-h","По дисциплини"));
-  withQueue.forEach(function(disc){ box.appendChild(mistakesRow(disc)); });
-}
-function renderMistakesBox(){
-  var box=$("mistakesBox"); if(!box) return;
-  box.innerHTML="";
-  box.appendChild(el("h3","hist-h","Повтори грешките"));
-  var total=totalMistakes();
-  if(!total){
-    box.appendChild(el("p","hist-sub","Няма чакащи грешки. Сбърканите въпроси от предадените тестове влизат в лична опашка само на това устройство и се връщат в следващите тестове по същата дисциплина."));
-    return;
-  }
-  box.appendChild(el("p","hist-sub","Общо "+waitingLabel(total)+". В обикновения тест до една четвърт от въпросите са готови за повторение грешки, а тук можеш да направиш тест само от тях."));
-  DISCIPLINES.forEach(function(disc){
-    if(mistakesCount(disc)>0) box.appendChild(mistakesRow(disc));
-  });
-}
-function updateMistakesHint(){
-  var hint=$("mistakesHint"); if(!hint) return;
-  var total=totalMistakes();
-  hint.textContent=total
-    ? waitingLabel(total)+" за повторение"
-    : "Сбърканите въпроси ще се повтарят тук";
 }
 
 /* ---------- История на резултатите (localStorage, без регистрация) ----------
@@ -2761,7 +2596,7 @@ function saveResult(disc,pool,score,total,pct){
     items.push({
       t:Date.now(), d:disc.id, n:disc.name,
       ch:pool ? pool.num : null, cht:pool ? pool.title : null,
-      c:score, tot:total, p:pct, m:state.mistakesOnly ? 1 : 0,
+      c:score, tot:total, p:pct,
       qs:state.questions.map(function(q,i){
         /* компактен запис: въпрос, варианти, верен индекс, обяснение,
            лекция/глава (id, номер, заглавие, вид) и избраният отговор */
@@ -2788,7 +2623,6 @@ function avgPct(items){
   return Math.round(items.reduce(function(s,it){ return s+it.p; },0)/items.length);
 }
 function updateResultsHint(){
-  updateMistakesHint();
   var hint=$("resultsHint"); if(!hint) return;
   var items=loadHistory();
   hint.textContent=items.length
@@ -2834,11 +2668,10 @@ function histReviewItem(disc,qa,i){
   return item;
 }
 function renderResults(){
-  renderMistakesBox();
   var items=loadHistory();
   var box=$("histContent"); box.innerHTML="";
   $("resultsCount").textContent=items.length ? plural(items.length,"решен тест","решени теста") : "";
-  $("histClearWrap").classList.toggle("hidden",!items.length && !totalMistakes());
+  $("histClearWrap").classList.toggle("hidden",!items.length);
   $("btnClearHistory").classList.remove("hidden");
   $("clearConfirm").classList.add("hidden");
   if(!items.length){
@@ -2902,7 +2735,7 @@ function renderResults(){
     head.setAttribute("aria-expanded","false");
     var main=el("span","hist-main");
     main.appendChild(el("span","hist-name",
-      it.n+(it.m ? " · Повтори грешките" : it.ch!=null ? " · Тест по глава "+it.ch+(it.cht ? ": "+it.cht : "") : " · Смесен тест")));
+      it.n+(it.ch!=null ? " · Тест по глава "+it.ch+(it.cht ? ": "+it.cht : "") : " · Смесен тест")));
     main.appendChild(el("span","hist-when",fmtWhen(it.t)));
     head.appendChild(main);
     var sc=el("span","hist-score");
@@ -2961,8 +2794,7 @@ $("btnClearYes").addEventListener("click",function(){
 });
 $("btnMain").addEventListener("click",advance);
 $("btnRetry").addEventListener("click",function(){
-  if(state.mistakesOnly && mistakesCount(curDisc())>0) startMistakesTest(state.disc);
-  else startTest(state.disc,state.chapterPool);
+  startTest(state.disc,state.chapterPool);
 });
 $("btnPrevSlide").addEventListener("click",function(){ state.slide--; renderSlide(); window.scrollTo(0,0); });
 $("btnNextSlide").addEventListener("click",function(){
