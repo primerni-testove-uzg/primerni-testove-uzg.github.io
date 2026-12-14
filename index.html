@@ -142,6 +142,7 @@
   .card.presentation-card{border-color:var(--amber);background:linear-gradient(160deg,var(--amber-soft),var(--surface) 55%)}
   .card.presentation-card .num{color:var(--amber)}
   .foot{margin-top:34px;color:var(--muted);font-size:.88rem;line-height:1.6}
+  .foot-note{margin-top:8px;font-size:.82rem}
 
   .crumbs{display:flex;align-items:center;flex-wrap:wrap;gap:6px;font-size:.9rem;font-weight:700;color:var(--muted);margin:0 0 16px}
   .crumbs a{color:var(--teal);font-weight:800;padding:6px 2px;font-size:.9rem;text-decoration:none}
@@ -426,6 +427,7 @@
       <p class="no-results hidden" id="noResults">Няма съвпадение с търсенето. Опитай с друга дума.</p>
     </div>
     <p class="foot">Въпросите са съставени по съдържанието на лекциите и се подбират случайно от банката на дисциплината, а по медицинска статистика — от банката на съответната глава. Верните отговори и обясненията се показват едва след предаването на теста.</p>
+    <p class="foot foot-note">Сайтът събира само анонимна обобщена статистика за ползването си.</p>
   </section>
 
   <!-- ===== DISCIPLINE: tests / lectures subsections ===== -->
@@ -2301,6 +2303,48 @@ function renderCases(item){
   });
 }
 
+/* ---------- Частен анонимен брояч (CountAPI) ----------
+   Не се показва никъде на сайта. Брои само обобщено: едно посещение на
+   браузърна сесия и, при предаден тест, брой тестове и сбор от процентите
+   по дисциплина (при статистика — към дисциплината, не по глави).
+   Не се изпращат имена, отговори или идентификатори. Заявките са
+   fire-and-forget: при грешка или недостъпна услуга сайтът работи
+   както обикновено. */
+var COUNTER_BASE="https://countapi.mileshilliard.com/api/v1/hit/uzg-8f53c75ec39a71f3-";
+var COUNTER_DISCS={
+  "istoriya-na-zdravoopazvaneto":1,
+  "zdravnoosiguritelni-sistemi":1,
+  "meditsinska-informatika":1,
+  "meditsinska-statistika":1,
+  "osnovi-na-upravlenieto-v-zdravoopazvaneto":1,
+  "psihologiya":1,
+  "pedagogika":1,
+  "meditsinska-etika-i-deontologiya":1,
+  "ikonomika-na-zdravoopazvaneto":1
+};
+function counterHit(key){
+  try{
+    var p=fetch(COUNTER_BASE+key,{
+      method:"GET",cache:"no-store",keepalive:true,
+      credentials:"omit",referrerPolicy:"no-referrer"
+    });
+    if(p && p.catch) p.catch(function(){});
+  }catch(e){ /* броячът никога не трябва да чупи сайта */ }
+}
+function countVisitOnce(){
+  try{
+    if(window.sessionStorage.getItem("uzg-visit-counted")) return;
+    window.sessionStorage.setItem("uzg-visit-counted","1");
+  }catch(e){ /* без sessionStorage пак броим това отваряне веднъж */ }
+  counterHit("visits");
+}
+function countTest(disc,pct){
+  if(!disc || !COUNTER_DISCS[disc.id]) return;
+  counterHit(disc.id+"-tests");
+  var amount=Math.max(0,Math.min(100,Math.round(pct)));
+  counterHit(disc.id+"-pctsum?amount="+amount);
+}
+
 /* ---------- История на резултатите (localStorage, без регистрация) ----------
    Всеки предаден тест се записва само в браузъра на посетителя:
    дата и час, дисциплина (при статистика и глава), верни/общо, процент
@@ -2344,6 +2388,7 @@ function persistHistory(items){
   }
 }
 function saveResult(disc,pool,score,total,pct){
+  countTest(disc,pct);
   try{
     var items=loadHistory();
     items.push({
@@ -2597,6 +2642,7 @@ document.addEventListener("keydown",function(ev){
   }
 });
 
+countVisitOnce();
 router();
 </script>
 <script>
