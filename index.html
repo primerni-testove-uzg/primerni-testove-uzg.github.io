@@ -109,6 +109,18 @@
   .search{width:100%;margin-top:22px;padding:14px 18px;border:1px solid var(--line);border-radius:999px;background:var(--surface);color:var(--ink);font:inherit;font-size:1rem;margin-bottom:8px}
   .search::placeholder{color:var(--muted)}
   .no-results{color:var(--muted);text-align:center;padding:28px 10px;line-height:1.6}
+  .search-subhead{margin:30px 0 14px}
+  .content-results{display:grid;gap:12px}
+  .content-result{display:flex;flex-direction:column;gap:7px;background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:18px 20px;color:var(--ink);text-decoration:none;box-shadow:var(--shadow)}
+  .content-result:hover{border-color:var(--teal)}
+  .content-result .kicker{font-size:.78rem;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--amber);line-height:1.5;overflow-wrap:break-word}
+  .content-result strong{font-family:"Spectral",serif;font-size:1.12rem;line-height:1.35;overflow-wrap:break-word}
+  .content-result .excerpt{color:var(--muted);line-height:1.65;overflow-wrap:break-word}
+  .content-result .open{color:var(--teal);font-weight:800;font-size:.92rem}
+  .search-more{color:var(--muted);line-height:1.6;margin:14px 2px 0}
+  mark.search-hit{background:var(--amber-soft);color:inherit;border-radius:.22em;padding:0 .1em;scroll-margin-top:170px}
+  mark.search-hit.current{background:var(--amber);color:#fff;outline:2px solid var(--amber);outline-offset:1px}
+  @media (prefers-color-scheme:dark){mark.search-hit.current{color:#241703}}
 
   .discipline{margin-top:34px}
   .disc-head{display:flex;align-items:flex-end;justify-content:space-between;gap:18px;flex-wrap:wrap;border-top:3px solid var(--teal);padding-top:22px;margin-bottom:14px}
@@ -247,6 +259,17 @@
   .slide-body ul{margin:0 0 16px;padding-left:1.3em}
   .slide-body li{margin-bottom:9px}
   .slide-body li::marker{color:var(--teal)}
+  .reader-tools{position:sticky;top:0;z-index:6;background:var(--bg);padding:8px 0 10px;margin-bottom:14px}
+  .reader-tools .progress-row{position:static;margin:0 0 10px;padding:0}
+  .reader-search{display:flex;align-items:center;gap:8px}
+  .reader-search input{flex:1;min-width:0;padding:11px 16px;border:1px solid var(--line);border-radius:999px;background:var(--surface);color:var(--ink);font:inherit;font-size:1rem;min-height:2.75rem}
+  .reader-search input::placeholder{color:var(--muted)}
+  .reader-search input::-webkit-search-cancel-button{display:none}
+  .reader-search-count{flex:0 0 auto;color:var(--muted);font-weight:800;font-size:.9rem;white-space:nowrap;font-variant-numeric:tabular-nums}
+  .reader-search button{flex:0 0 auto;width:2.75rem;height:2.75rem;padding:0;border:1px solid var(--line);border-radius:50%;background:var(--surface);color:var(--teal);font-size:1.05rem;font-weight:800;line-height:1}
+  .reader-search button:hover:not(:disabled){border-color:var(--teal);background:var(--teal-soft)}
+  .reader-search button:disabled{opacity:.35;cursor:not-allowed}
+  @media (max-width:480px){.reader-search{gap:6px}.reader-search input{padding:10px 13px}.reader-search-count{font-size:.84rem}}
   .reader-nav{display:flex;gap:12px;margin-top:22px;flex-wrap:wrap;align-items:stretch}
   .reader-nav .secondary,.reader-nav .primary{min-width:min(160px,100%)}
   .jump{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:16px;color:var(--muted);font-weight:700;font-size:.92rem}
@@ -427,11 +450,16 @@
     <p class="site-subtitle">Лекции и примерни тестове – Управление на здравните грижи</p>
     <p class="install-row hidden" id="installRow"><button type="button" class="install-btn" id="installBtn">Инсталирай приложението</button></p>
     <p class="results-row"><a class="results-btn" href="#/rezultati">Моите резултати</a><span class="results-hint" id="resultsHint"></span></p>
-    <input class="search" type="search" id="search" placeholder="Търси лекция, глава, презентация, тест, конспект, упражнение, приложение, книга или казуси…" aria-label="Търсене във всички дисциплини">
+    <input class="search" type="search" id="search" placeholder="Търси лекция, тест, конспект или ключова дума в текста на лекциите…" aria-label="Търсене по заглавие и по ключови думи в текста на всички лекции">
     <div id="disciplineList" class="disc-cards"></div>
     <div id="searchResults" class="hidden">
       <h2 class="search-head">Резултати от търсенето <span id="searchCount"></span></h2>
       <div class="cards" id="searchCards"></div>
+      <div id="contentResults" class="hidden">
+        <h3 class="search-head search-subhead">Съвпадения в текста на лекциите <span id="contentSearchCount"></span></h3>
+        <div class="content-results" id="contentSearchCards"></div>
+        <p class="search-more hidden" id="contentSearchMore"></p>
+      </div>
       <p class="no-results hidden" id="noResults">Няма съвпадение с търсенето. Опитай с друга дума.</p>
     </div>
     <p class="foot">Въпросите са съставени по съдържанието на лекциите и се подбират случайно от банката на дисциплината, а по медицинска статистика — от банката на съответната глава. Верните отговори и обясненията се показват едва след предаването на теста.</p>
@@ -563,9 +591,18 @@
     <p class="test-title" id="readerKicker"></p>
     <h2 class="view-title" id="readerTitle"></h2>
     <div class="dl-row"><button class="dl-btn" type="button" id="btnDownloadLecture">↓ Свали (.txt)</button></div>
-    <div class="progress-row">
-      <div class="progress-label" id="slideLabel"></div>
-      <div class="bar" role="progressbar" aria-label="Напредък в лекцията" aria-valuemin="0" id="slideBar"><i id="slideFill"></i></div>
+    <div class="reader-tools">
+      <div class="progress-row">
+        <div class="progress-label" id="slideLabel"></div>
+        <div class="bar" role="progressbar" aria-label="Напредък в лекцията" aria-valuemin="0" id="slideBar"><i id="slideFill"></i></div>
+      </div>
+      <div class="reader-search" role="search">
+        <input type="search" id="readerSearch" placeholder="Търси ключова дума в цялата лекция…" aria-label="Търсене на ключова дума в цялата лекция" autocomplete="off">
+        <span class="reader-search-count" id="readerSearchCount" aria-live="polite"></span>
+        <button type="button" id="btnReaderSearchPrev" aria-label="Предишно съвпадение" title="Предишно съвпадение" disabled>↑</button>
+        <button type="button" id="btnReaderSearchNext" aria-label="Следващо съвпадение" title="Следващо съвпадение" disabled>↓</button>
+        <button type="button" id="btnReaderSearchClear" class="hidden" aria-label="Изчисти търсенето" title="Изчисти търсенето">×</button>
+      </div>
     </div>
     <article class="slide-card" id="slideCard">
       <p class="slide-no" id="slideNo"></p>
@@ -974,7 +1011,13 @@ function numLabel(num){
 }
 
 function router(){
-  var parts = location.hash.replace(/^#\/?/,"").split("/").filter(function(x){ return x!==""; });
+  var hashPath = location.hash, searchQuery = "";
+  var qPos = hashPath.indexOf("?");
+  if (qPos>=0){
+    try { searchQuery = new URLSearchParams(hashPath.slice(qPos+1)).get("q") || ""; } catch(e) { searchQuery=""; }
+    hashPath = hashPath.slice(0,qPos);
+  }
+  var parts = hashPath.replace(/^#\/?/,"").split("/").filter(function(x){ return x!==""; });
   if (!parts.length){ state.section=null; renderHome(); show("home"); document.title="Самообучение – лекции и тестове"; return; }
   if (parts[0]==="rezultati"){ state.section=null; renderResults(); show("results"); document.title="Моите резултати · Самообучение – лекции и тестове"; return; }
   var di = discIndexById(parts[0]);
@@ -1026,7 +1069,7 @@ function router(){
     if (li>=0){
       state.section="lectures";
       var slide = parts[3] ? parseInt(parts[3],10)-1 : 0;
-      openLecture(di,li,isNaN(slide)?0:slide); return;
+      openLecture(di,li,isNaN(slide)?0:slide,searchQuery); return;
     }
   }
   renderDiscipline(di,section);
@@ -1230,6 +1273,107 @@ function treeToggle(disc){
   wrap.appendChild(btn); wrap.appendChild(tree);
   return wrap;
 }
+
+/* ---------- Търсене по ключови думи в текста на лекциите ---------- */
+function searchTerms(q){
+  return String(q||"").toLowerCase().split(/\s+/).filter(function(t){ return t.length>=2; });
+}
+function escapeRegExp(text){ return String(text).replace(/[.*+?^${}()|[\]\\]/g,"\\$&"); }
+function termsRegExp(terms){
+  var sorted=terms.slice().sort(function(a,b){ return b.length-a.length; });
+  return new RegExp(sorted.map(escapeRegExp).join("|"),"gi");
+}
+function countOccurrences(haystack, needle){
+  var n=0, at=haystack.indexOf(needle);
+  while(at!==-1){ n++; at=haystack.indexOf(needle,at+needle.length); }
+  return n;
+}
+/* Подчертан откъс около първото съвпадение на страницата. */
+function excerptNode(pageText, pageLower, terms){
+  var first=-1, firstLen=0;
+  terms.forEach(function(t){
+    var at=pageLower.indexOf(t);
+    if(at!==-1 && (first===-1 || at<first)){ first=at; firstLen=t.length; }
+  });
+  if(first===-1) first=0;
+  var start=Math.max(0,first-90), end=Math.min(pageText.length,first+firstLen+130);
+  if(start>0){ var sp=pageText.indexOf(" ",start); if(sp!==-1 && sp<first) start=sp+1; }
+  if(end<pageText.length){ var ep=pageText.lastIndexOf(" ",end); if(ep>first+firstLen) end=ep; }
+  var text=(start>0?"…":"")+pageText.slice(start,end)+(end<pageText.length?"…":"");
+  var span=el("span","excerpt");
+  var re=termsRegExp(terms), last=0, m;
+  while((m=re.exec(text))!==null){
+    if(m.index>last) span.appendChild(document.createTextNode(text.slice(last,m.index)));
+    var mark=el("mark","search-hit",m[0]); span.appendChild(mark);
+    last=m.index+m[0].length;
+    if(m[0].length===0) re.lastIndex++;
+  }
+  if(last<text.length) span.appendChild(document.createTextNode(text.slice(last)));
+  return span;
+}
+var lectureTextIndex=null; /* [дисциплина][лекция] -> [{text, lower}] по страници */
+function buildLectureTextIndex(){
+  if(lectureTextIndex) return lectureTextIndex;
+  lectureTextIndex=DISCIPLINES.map(function(disc){
+    return disc.lectures.map(function(lec){
+      return lec.pages.map(function(page){
+        var text=String(page||"").replace(/[\u2022\u25CF\u25BA\u25AA\u00B7\uF0B4\uF0A7\uF0D8]/g," ").replace(/\s+/g," ").trim();
+        return { text:text, lower:text.toLowerCase() };
+      });
+    });
+  });
+  return lectureTextIndex;
+}
+/* Резултати от текста: по един на лекция, с брой съвпадения и откъс;
+   щракването отваря лекцията на страницата с откъса и с включено
+   търсене на същата дума вътре в нея. */
+function renderContentSearch(q){
+  var wrap=$("contentResults"), box=$("contentSearchCards");
+  box.innerHTML="";
+  var terms=searchTerms(q);
+  if(!terms.length){ wrap.classList.add("hidden"); return 0; }
+  var index=buildLectureTextIndex(), results=[];
+  DISCIPLINES.forEach(function(disc,di){
+    disc.lectures.forEach(function(lec,li){
+      var pages=index[di][li], total=0, seen={}, best=null;
+      pages.forEach(function(page,pi){
+        var pageTotal=0, pageTerms=0;
+        terms.forEach(function(t){
+          var c=countOccurrences(page.lower,t);
+          if(c){ pageTotal+=c; pageTerms++; seen[t]=true; }
+        });
+        total+=pageTotal;
+        if(pageTotal && (!best || pageTerms>best.terms || (pageTerms===best.terms && pageTotal>best.count)))
+          best={ page:pi, terms:pageTerms, count:pageTotal };
+      });
+      var allTerms=terms.every(function(t){ return seen[t]; });
+      if(allTerms && best) results.push({ di:di, li:li, total:total, best:best });
+    });
+  });
+  results.sort(function(a,b){ return b.total-a.total || a.di-b.di || a.li-b.li; });
+  var shown=results.slice(0,40);
+  shown.forEach(function(r){
+    var disc=DISCIPLINES[r.di], lec=disc.lectures[r.li], pages=isPageReader(disc);
+    var a=el("a","content-result");
+    a.href=lectureHash(disc,lec)+"/"+(r.best.page+1)+"?q="+encodeURIComponent(q);
+    a.appendChild(el("span","kicker",disc.name+" · "+lecLabel(lec,disc)+" · "+
+      (pages?"страница ":"слайд ")+(r.best.page+1)+" · "+
+      plural(r.total,"съвпадение","съвпадения")));
+    a.appendChild(el("strong",null,lecFullTitle(lec,disc)));
+    var page=lectureTextIndex[r.di][r.li][r.best.page];
+    a.appendChild(excerptNode(page.text,page.lower,terms));
+    a.appendChild(el("span","open","Отвори на това място →"));
+    box.appendChild(a);
+  });
+  $("contentSearchCount").textContent=results.length ? "("+results.length+")" : "";
+  var more=$("contentSearchMore");
+  more.classList.toggle("hidden",results.length<=shown.length);
+  if(results.length>shown.length)
+    more.textContent="Показани са първите "+shown.length+" лекции с най-много съвпадения от общо "+results.length+". Уточни думата, за да стесниш резултатите.";
+  wrap.classList.toggle("hidden",!results.length);
+  return results.length;
+}
+
 function renderSearch(){
   var q=$("search").value.trim().toLowerCase();
   var searching=q.length>0;
@@ -1276,8 +1420,9 @@ function renderSearch(){
       });
     }
   });
-  $("searchCount").textContent=found ? "("+found+")" : "";
-  $("noResults").classList.toggle("hidden",found>0);
+  var contentFound=renderContentSearch(q);
+  $("searchCount").textContent=(found+contentFound) ? "("+(found+contentFound)+")" : "";
+  $("noResults").classList.toggle("hidden",found+contentFound>0);
 }
 
 /* ---------- Discipline page: „Тестове“ / „Лекции“ ---------- */
@@ -1966,7 +2111,121 @@ function showResult(){
 
 /* ---------- Lecture reader ---------- */
 function curLecture(){ return curDisc().lectures[state.lecture]; }
-function openLecture(di,li,slide){
+
+/* Търсене в отворената лекция: намира думата из цялата лекция наведнъж,
+   подсветва съвпаденията на текущата страница и скача директно между тях,
+   без прелистване страница по страница. */
+var readerSearch={ query:"", terms:[], matches:[], index:-1, jumping:false, scrollPending:false };
+var readerSegmentsCache={ key:"", pages:[] };
+function lectureSegments(){
+  var key=state.disc+":"+state.lecture;
+  if(readerSegmentsCache.key===key) return readerSegmentsCache.pages;
+  var lec=curLecture();
+  var pages=lec.pages.map(function(text,i){
+    if(!String(text||"").trim()) return [];
+    var box=el("div"); renderText(box,text,i===0);
+    var segs=[], walker=document.createTreeWalker(box,NodeFilter.SHOW_TEXT);
+    var node; while((node=walker.nextNode())) segs.push(node.nodeValue);
+    return segs;
+  });
+  readerSegmentsCache={ key:key, pages:pages };
+  return pages;
+}
+function computeReaderMatches(){
+  readerSearch.matches=[]; readerSearch.index=-1;
+  if(!readerSearch.terms.length) return;
+  var re=termsRegExp(readerSearch.terms);
+  lectureSegments().forEach(function(segs,slide){
+    segs.forEach(function(seg,segIdx){
+      re.lastIndex=0;
+      var m;
+      while((m=re.exec(seg))!==null){
+        readerSearch.matches.push({ slide:slide, seg:segIdx, start:m.index, len:m[0].length });
+        if(m[0].length===0) re.lastIndex++;
+      }
+    });
+  });
+}
+function updateReaderSearchUI(){
+  var input=$("readerSearch"), count=$("readerSearchCount");
+  var hasQuery=input.value.trim().length>0;
+  $("btnReaderSearchClear").classList.toggle("hidden",!hasQuery);
+  var n=readerSearch.matches.length;
+  $("btnReaderSearchPrev").disabled=!n;
+  $("btnReaderSearchNext").disabled=!n;
+  if(!hasQuery) count.textContent="";
+  else if(!readerSearch.terms.length) count.textContent="Поне 2 знака";
+  else if(!n) count.textContent="Няма съвпадения";
+  else count.textContent=(readerSearch.index+1)+" от "+n;
+}
+/* Подсветва съвпаденията на текущата страница; текущото е по-силно. */
+function highlightReaderMatches(){
+  if(!readerSearch.terms.length) return;
+  var body=$("slideBody"), nodes=[], walker=document.createTreeWalker(body,NodeFilter.SHOW_TEXT);
+  var node; while((node=walker.nextNode())) nodes.push(node);
+  var bySeg={};
+  readerSearch.matches.forEach(function(m,i){
+    if(m.slide!==state.slide) return;
+    (bySeg[m.seg]=bySeg[m.seg]||[]).push({ m:m, i:i });
+  });
+  Object.keys(bySeg).forEach(function(segIdx){
+    var textNode=nodes[Number(segIdx)];
+    if(!textNode) return;
+    var text=textNode.nodeValue, frag=document.createDocumentFragment(), last=0;
+    bySeg[segIdx].forEach(function(item){
+      var m=item.m;
+      if(m.start>last) frag.appendChild(document.createTextNode(text.slice(last,m.start)));
+      var mark=el("mark","search-hit"+(item.i===readerSearch.index?" current":""),text.slice(m.start,m.start+m.len));
+      if(item.i===readerSearch.index) mark.id="readerSearchCurrent";
+      frag.appendChild(mark);
+      last=m.start+m.len;
+    });
+    if(last<text.length) frag.appendChild(document.createTextNode(text.slice(last)));
+    textNode.parentNode.replaceChild(frag,textNode);
+  });
+}
+function scrollToCurrentMatch(){
+  var mark=$("readerSearchCurrent");
+  if(!mark) return;
+  var reduce=window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  mark.scrollIntoView({ block:"center", behavior:reduce?"auto":"smooth" });
+}
+function goToReaderMatch(index){
+  var n=readerSearch.matches.length;
+  if(!n) return;
+  readerSearch.index=((index%n)+n)%n;
+  var target=readerSearch.matches[readerSearch.index];
+  readerSearch.jumping=true;
+  readerSearch.scrollPending=true;
+  state.slide=target.slide;
+  renderSlide();
+}
+function setReaderSearch(rawQuery, jump){
+  readerSearch.query=String(rawQuery||"").trim().replace(/\s+/g," ");
+  readerSearch.terms=searchTerms(readerSearch.query);
+  computeReaderMatches();
+  if(readerSearch.matches.length){
+    /* най-близкото съвпадение от текущата страница напред, иначе първото */
+    var idx=0;
+    for(var i=0;i<readerSearch.matches.length;i++){
+      if(readerSearch.matches[i].slide>=state.slide){ idx=i; break; }
+      if(i===readerSearch.matches.length-1) idx=0;
+    }
+    readerSearch.index=idx;
+    if(jump){ goToReaderMatch(idx); return; }
+  } else if(jump){
+    renderSlide(); /* маха подсветването от предишната дума */
+    return;
+  }
+  updateReaderSearchUI();
+}
+function clearReaderSearch(){
+  $("readerSearch").value="";
+  readerSearch.query=""; readerSearch.terms=[]; readerSearch.matches=[]; readerSearch.index=-1;
+  renderSlide();
+  $("readerSearch").focus();
+}
+function openLecture(di,li,slide,searchQuery){
   state.disc=di; state.lecture=li; state.slide=slide||0;
   var disc=curDisc(), lec=curLecture(), chapter=isChapterDisc(disc), topic=isTopicDisc(disc), pages=isPageReader(disc);
   document.title=(lec.num!=null ? lecLabel(lec,disc) : lecShortTitle(lec))+" · "+disc.name;
@@ -2002,6 +2261,13 @@ function openLecture(di,li,slide){
   $("allSlides").classList.add("hidden");
   $("allSlides").innerHTML="";
   $("btnAllSlides").textContent=pages ? "Виж всички страници" : "Виж всички слайди";
+  var searchInput=$("readerSearch");
+  searchInput.placeholder=chapter ? "Търси ключова дума в цялата глава…"
+    : topic ? (lec.kind==="presentation" ? "Търси ключова дума в цялата презентация…" : "Търси ключова дума в цялата глава…")
+    : "Търси ключова дума в цялата лекция…";
+  searchInput.value=searchQuery||"";
+  readerSearch.scrollPending=!!searchQuery;
+  setReaderSearch(searchQuery||"",false);
   show("reader");
   renderSlide();
 }
@@ -2014,14 +2280,31 @@ function renderSlide(){
   $("slideBar").setAttribute("aria-valuenow",state.slide+1);
   $("slideNo").textContent=lecLabel(lec,disc)+" · "+(pages ? "Страница " : "Слайд ")+(state.slide+1)+" / "+total;
   renderText($("slideBody"), lec.pages[state.slide], state.slide===0);
+  if(readerSearch.matches.length && !readerSearch.jumping){
+    /* при ръчно прелистване броячът сочи първото съвпадение оттук напред */
+    var sync=readerSearch.matches.length-1;
+    for(var mi=0;mi<readerSearch.matches.length;mi++){
+      if(readerSearch.matches[mi].slide>=state.slide){ sync=mi; break; }
+    }
+    readerSearch.index=sync;
+  }
+  readerSearch.jumping=false;
+  highlightReaderMatches();
+  updateReaderSearchUI();
+  if(readerSearch.scrollPending){
+    readerSearch.scrollPending=false;
+    requestAnimationFrame(scrollToCurrentMatch);
+  }
   $("slideJump").value=state.slide;
   $("btnPrevSlide").disabled=state.slide===0;
   $("btnPrevSlide").style.opacity=state.slide===0?".4":"1";
   $("btnNextSlide").textContent=state.slide===total-1
     ? (chapter ? "Към теста по главата →" : "Към смесения тест →")
     : (pages ? "Следваща страница →" : "Следващ слайд →");
-  replaceHash(lectureHash(curDisc(),lec)+"/"+(state.slide+1));
-  $("crumbReaderLecture").href=lectureHash(curDisc(),lec)+"/"+(state.slide+1);
+  var readerHash=lectureHash(curDisc(),lec)+"/"+(state.slide+1)+
+    (readerSearch.query ? "?q="+encodeURIComponent(readerSearch.query) : "");
+  replaceHash(readerHash);
+  $("crumbReaderLecture").href=readerHash;
 }
 function toggleAllSlides(){
   var box=$("allSlides"), lec=curLecture(), pages=isPageReader(curDisc());
@@ -2944,6 +3227,26 @@ $("btnNextSlide").addEventListener("click",function(){
   state.slide++; renderSlide(); window.scrollTo(0,0);
 });
 $("slideJump").addEventListener("change",function(){ state.slide=parseInt(this.value,10); renderSlide(); });
+var readerSearchTimer=null;
+$("readerSearch").addEventListener("input",function(){
+  var value=this.value;
+  $("btnReaderSearchClear").classList.toggle("hidden",!value.trim());
+  clearTimeout(readerSearchTimer);
+  readerSearchTimer=setTimeout(function(){ setReaderSearch(value,true); },180);
+});
+$("readerSearch").addEventListener("keydown",function(ev){
+  if(ev.key==="Enter"){
+    ev.preventDefault();
+    clearTimeout(readerSearchTimer);
+    if(this.value.trim().replace(/\s+/g," ")!==readerSearch.query) setReaderSearch(this.value,true);
+    else goToReaderMatch(readerSearch.index+(ev.shiftKey?-1:1));
+  } else if(ev.key==="Escape" && this.value){
+    ev.preventDefault(); clearReaderSearch();
+  }
+});
+$("btnReaderSearchNext").addEventListener("click",function(){ goToReaderMatch(readerSearch.index+1); });
+$("btnReaderSearchPrev").addEventListener("click",function(){ goToReaderMatch(readerSearch.index-1); });
+$("btnReaderSearchClear").addEventListener("click",clearReaderSearch);
 $("btnAllSlides").addEventListener("click",toggleAllSlides);
 $("btnPrevPage").addEventListener("click",function(){ state.bookPage--; renderBookPage(); $("bookCard").scrollIntoView(); });
 $("btnNextPage").addEventListener("click",function(){ state.bookPage++; renderBookPage(); $("bookCard").scrollIntoView(); });
@@ -2965,6 +3268,8 @@ $("btnExtraPageJump").addEventListener("click",function(){
 });
 
 document.addEventListener("keydown",function(ev){
+  var tag=document.activeElement && document.activeElement.tagName;
+  var typing=tag==="INPUT" || tag==="TEXTAREA" || tag==="SELECT";
   if(!$("quiz").classList.contains("hidden")){
     var k=ev.key.toLowerCase();
     var map={"1":0,"2":1,"3":2,"4":3,"a":0,"b":1,"c":2,"d":3};
@@ -2975,13 +3280,13 @@ document.addEventListener("keydown",function(ev){
       ev.preventDefault(); /* иначе Enter натиска и фокусирания бутон втори път и прескача въпрос */
       $("btnMain").click();
     }
-  } else if(!$("reader").classList.contains("hidden")){
+  } else if(!$("reader").classList.contains("hidden") && !typing){
     if(ev.key==="ArrowRight")$("btnNextSlide").click();
     else if(ev.key==="ArrowLeft" && state.slide>0)$("btnPrevSlide").click();
-  } else if(!$("book").classList.contains("hidden")){
+  } else if(!$("book").classList.contains("hidden") && !typing){
     if(ev.key==="ArrowRight" && !$("btnNextPage").disabled)$("btnNextPage").click();
     else if(ev.key==="ArrowLeft" && state.bookPage>0)$("btnPrevPage").click();
-  } else if(!$("extra").classList.contains("hidden") && !$("extraPages").classList.contains("hidden")){
+  } else if(!$("extra").classList.contains("hidden") && !$("extraPages").classList.contains("hidden") && !typing){
     if(ev.key==="ArrowRight" && !$("btnNextExtraPage").disabled)$("btnNextExtraPage").click();
     else if(ev.key==="ArrowLeft" && state.extraPage>0)$("btnPrevExtraPage").click();
   }
