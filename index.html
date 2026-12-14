@@ -4,6 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#eef2f1">
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0e1513">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Лекции и тестове">
 <link rel="icon" href="data:,">
 <title>Самообучение – лекции и тестове</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -42,6 +50,7 @@
   h1{font-family:"Spectral",Georgia,serif;font-size:clamp(2rem,6vw,3.2rem);line-height:1.08;margin:0 0 14px;font-weight:700}
   .lead{font-size:1.06rem;line-height:1.6;color:var(--muted);max-width:62ch;margin:0 0 8px}
   .lead strong{color:var(--ink)}
+  .site-subtitle{font-size:1.06rem;line-height:1.6;color:var(--muted);font-weight:700;margin:0 0 8px}
 
   .disc-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr));gap:16px;margin-top:26px}
   @media (max-width:640px){.disc-cards{grid-template-columns:1fr}}
@@ -90,6 +99,11 @@
   .disc-page-title{font-family:"Spectral",serif;font-size:clamp(1.9rem,5.5vw,2.7rem);line-height:1.12;margin:0 0 6px;font-weight:700;overflow-wrap:break-word}
   .disc-page-subtitle{margin:0 0 12px;color:var(--muted);font-weight:700;font-size:1rem;line-height:1.5}
   .overview-hint{color:var(--muted);line-height:1.6;margin:18px 0 0}
+  .install-row{margin-top:18px}
+  .install-btn{background:var(--teal-soft);border:1px solid var(--teal);color:var(--teal-dark);border-radius:999px;padding:10px 20px;font-weight:800;font-size:.95rem}
+  @media (prefers-color-scheme:dark){.install-btn{color:var(--teal)}}
+  .install-btn:hover{background:var(--teal);color:#fff}
+  @media (prefers-color-scheme:dark){.install-btn:hover{color:#0b1713}}
   .search{width:100%;margin-top:22px;padding:14px 18px;border:1px solid var(--line);border-radius:999px;background:var(--surface);color:var(--ink);font:inherit;font-size:1rem;margin-bottom:8px}
   .search::placeholder{color:var(--muted)}
   .no-results{color:var(--muted);text-align:center;padding:28px 10px;line-height:1.6}
@@ -352,7 +366,8 @@
   <section id="home">
     <p class="source">Самообучение · Лекции и примерни тестове</p>
     <h1>Прочети лекцията, провери се с тест</h1>
-    <p class="lead">Разгъни дисциплина, за да видиш цялата ѝ структура.</p>
+    <p class="site-subtitle">Лекции и примерни тестове – Управление на здравните грижи</p>
+    <p class="install-row hidden" id="installRow"><button type="button" class="install-btn" id="installBtn">Инсталирай приложението</button></p>
     <input class="search" type="search" id="search" placeholder="Търси лекция, глава, презентация, тест, конспект, упражнение, приложение, книга или казуси…" aria-label="Търсене във всички дисциплини">
     <div id="disciplineList" class="disc-cards"></div>
     <div id="searchResults" class="hidden">
@@ -2239,6 +2254,53 @@ document.addEventListener("keydown",function(ev){
 });
 
 router();
+</script>
+<script>
+/* PWA: install prompt + service worker. Where manifest.webmanifest / sw.js
+   are absent (e.g. preview hosting), everything below stays silent and the
+   page works exactly as before. */
+(function(){
+  var deferredPrompt = null;
+  var row = document.getElementById("installRow");
+  var btn = document.getElementById("installBtn");
+
+  window.addEventListener("beforeinstallprompt", function(ev){
+    ev.preventDefault();
+    deferredPrompt = ev;
+    if (row) row.classList.remove("hidden");
+  });
+
+  if (btn) btn.addEventListener("click", function(){
+    if (!deferredPrompt) return;
+    var promptEvent = deferredPrompt;
+    deferredPrompt = null;
+    if (row) row.classList.add("hidden");
+    try {
+      var showInstallPrompt = promptEvent.prompt.bind(promptEvent);
+      showInstallPrompt();
+      if (promptEvent.userChoice && promptEvent.userChoice.catch) {
+        promptEvent.userChoice.catch(function(){});
+      }
+    } catch (e) { /* install prompt unavailable; nothing to do */ }
+  });
+
+  window.addEventListener("appinstalled", function(){
+    deferredPrompt = null;
+    if (row) row.classList.add("hidden");
+  });
+
+  try {
+    if ("serviceWorker" in navigator &&
+        (location.protocol === "https:" || location.hostname === "localhost" || location.hostname === "127.0.0.1")) {
+      window.addEventListener("load", function(){
+        try {
+          var reg = navigator.serviceWorker.register("sw.js");
+          if (reg && reg.catch) reg.catch(function(){});
+        } catch (e) { /* no service worker here; page still works */ }
+      });
+    }
+  } catch (e) { /* service workers unsupported; page still works */ }
+})();
 </script>
 </body>
 </html>
