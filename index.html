@@ -49,6 +49,7 @@
   .disc-card:hover{border-color:var(--teal)}
   .disc-card .kicker{font-size:.78rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--amber)}
   .disc-card h2{font-family:"Spectral",serif;font-size:1.32rem;line-height:1.22;margin:0;font-weight:700;overflow-wrap:break-word}
+  .section-subtitle{margin:0;color:var(--muted);font-weight:700;font-size:.95rem;line-height:1.45}
   .disc-card p{margin:0;color:var(--muted);line-height:1.6;font-size:.95rem;flex:1}
   .disc-stats{display:flex;flex-wrap:wrap;gap:14px 22px;border-top:1px solid var(--line);padding-top:16px;align-items:flex-end}
   .disc-stats .stat b{display:block;font-family:"Spectral",serif;font-size:1.7rem;line-height:1;color:var(--teal)}
@@ -85,7 +86,8 @@
   #discipline.has-section .sub-card{padding:16px 20px}
   #discipline.has-section .sub-card .sub-name{font-size:1.3rem}
   #discipline.has-section .sub-card .sub-desc,#discipline.has-section .sub-card .sub-open{display:none}
-  .disc-page-title{font-family:"Spectral",serif;font-size:clamp(1.9rem,5.5vw,2.7rem);line-height:1.12;margin:0 0 12px;font-weight:700;overflow-wrap:break-word}
+  .disc-page-title{font-family:"Spectral",serif;font-size:clamp(1.9rem,5.5vw,2.7rem);line-height:1.12;margin:0 0 6px;font-weight:700;overflow-wrap:break-word}
+  .disc-page-subtitle{margin:0 0 12px;color:var(--muted);font-weight:700;font-size:1rem;line-height:1.5}
   .overview-hint{color:var(--muted);line-height:1.6;margin:18px 0 0}
   .search{width:100%;margin-top:22px;padding:14px 18px;border:1px solid var(--line);border-radius:999px;background:var(--surface);color:var(--ink);font:inherit;font-size:1rem;margin-bottom:8px}
   .search::placeholder{color:var(--muted)}
@@ -372,6 +374,7 @@
     </div>
     <p class="source">Дисциплина</p>
     <h2 class="disc-page-title" id="discTitle"></h2>
+    <p class="disc-page-subtitle">Управление на здравните грижи</p>
     <p class="lead" id="discDesc"></p>
     <nav class="sub-cards" id="subCards" aria-label="Подраздели на дисциплината">
       <a class="sub-card" id="subTests" href="#">
@@ -1016,6 +1019,7 @@ function renderHome(){
     var card=el("div","disc-card");
     var main=el("a","disc-main"); main.href=discHash(disc);
     main.appendChild(el("h2",null,disc.name));
+    main.appendChild(el("span","section-subtitle","Управление на здравните грижи"));
     main.appendChild(el("span","open","Отвори →"));
     card.appendChild(main);
     card.appendChild(treeToggle(disc));
