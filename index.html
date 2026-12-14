@@ -1760,6 +1760,10 @@ function correctCount(){
   return n;
 }
 function answeredCount(){ return state.answers.filter(function(x){return x>=0;}).length; }
+function updateAnsweredCounter(){
+  var total=state.questions.length, done=answeredCount();
+  $("scoreSoFar").innerHTML = done ? ("Отговорени: <b>"+done+" от "+total+"</b>") : "";
+}
 function renderQuestion(){
   var q=state.questions[state.idx], total=state.questions.length;
   state.selected=state.answers[state.idx];
@@ -1767,8 +1771,7 @@ function renderQuestion(){
   $("progressFill").style.width = ((state.idx+1)/total*100)+"%";
   $("progressBar").setAttribute("aria-valuemax",total);
   $("progressBar").setAttribute("aria-valuenow",state.idx+1);
-  var done=answeredCount();
-  $("scoreSoFar").innerHTML = done ? ("Отговорени: <b>"+done+" от "+total+"</b>") : "";
+  updateAnsweredCounter();
   $("qText").textContent = (state.idx+1)+". "+q.q;
   var srcLink=$("qSourceLink");
   srcLink.textContent=isTopicDisc(curDisc())
@@ -1797,6 +1800,8 @@ function renderQuestion(){
 }
 function select(i){
   state.selected=i;
+  state.answers[state.idx]=i;
+  updateAnsweredCounter();
   var opts=$("options").children;
   for(var k=0;k<opts.length;k++){
     opts[k].classList.toggle("selected",k===i);
