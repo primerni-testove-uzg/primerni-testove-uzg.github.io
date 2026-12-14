@@ -79,14 +79,14 @@
   .sub-card{display:flex;flex-direction:column;gap:8px;background:var(--surface);border:2px solid var(--line);border-radius:20px;padding:24px;color:var(--ink);text-decoration:none;box-shadow:var(--shadow);transition:transform .15s ease,border-color .15s ease}
   .sub-card:hover{transform:translateY(-3px);border-color:var(--teal)}
   .sub-card .sub-name{font-family:"Spectral",serif;font-size:1.65rem;font-weight:700;line-height:1.15}
-  .sub-card .sub-meta{font-weight:800;color:var(--teal);font-size:.95rem}
-  .sub-card .sub-desc{color:var(--muted);line-height:1.45;font-size:.95rem;font-weight:700;flex:1}
+  .sub-card .sub-meta{font-weight:800;color:var(--teal);font-size:.95rem;flex:1}
+  
   .sub-card .sub-open{font-weight:800;color:var(--teal)}
   .sub-card[aria-current="page"]{border-color:var(--teal);background:var(--teal-soft)}
   #discipline.has-section .sub-card{padding:16px 20px}
   #discipline.has-section .sub-card .sub-name{font-size:1.3rem}
   #discipline.has-section .sub-card .sub-open{display:none}
-  #discipline.has-section .sub-card .sub-desc{font-size:.88rem;font-weight:700}
+  
   .disc-page-title{font-family:"Spectral",serif;font-size:clamp(1.9rem,5.5vw,2.7rem);line-height:1.12;margin:0 0 6px;font-weight:700;overflow-wrap:break-word}
   .disc-page-subtitle{margin:0 0 12px;color:var(--muted);font-weight:700;font-size:1rem;line-height:1.5}
   .overview-hint{color:var(--muted);line-height:1.6;margin:18px 0 0}
@@ -109,7 +109,7 @@
   .card .kicker{font-size:.78rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--amber)}
   .card h3{font-family:"Spectral",serif;font-size:1.22rem;line-height:1.32;margin:0;font-weight:600;overflow-wrap:break-word}
   .card p{margin:0;color:var(--muted);line-height:1.55;font-size:.94rem;flex:1}
-  .card .meta{display:flex;align-items:center;justify-content:space-between;gap:12px;border-top:1px solid var(--line);padding-top:14px;flex-wrap:wrap}
+  .card .meta{display:flex;align-items:center;justify-content:space-between;gap:12px;border-top:1px solid var(--line);padding-top:14px;flex-wrap:wrap;margin-top:auto}
   .card.has-download{position:relative}
   .card .meta a.start{text-decoration:none}
   .card.has-download .meta a.start::after{content:"";position:absolute;inset:0;border-radius:20px}
@@ -379,31 +379,26 @@
     <nav class="sub-cards" id="subCards" aria-label="Подраздели на дисциплината">
       <a class="sub-card" id="subTests" href="#">
         <span class="sub-name">Тестове</span>
-        <span class="sub-desc" id="subTestsDesc">Управление на здравните грижи</span>
         <span class="sub-meta" id="subTestsMeta"></span>
         <span class="sub-open">Отвори тестовете →</span>
       </a>
       <a class="sub-card" id="subLectures" href="#">
         <span class="sub-name">Лекции</span>
-        <span class="sub-desc" id="subLecturesDesc">Управление на здравните грижи</span>
         <span class="sub-meta" id="subLecturesMeta"></span>
         <span class="sub-open">Отвори лекциите →</span>
       </a>
       <a class="sub-card" id="subKonspekt" href="#">
         <span class="sub-name">Конспект</span>
-        <span class="sub-desc" id="subKonspektDesc">Управление на здравните грижи</span>
         <span class="sub-meta" id="subKonspektMeta"></span>
         <span class="sub-open">Отвори конспекта →</span>
       </a>
       <a class="sub-card hidden" id="subExercises" href="#">
         <span class="sub-name">Упражнения</span>
-        <span class="sub-desc" id="subExercisesDesc">Управление на здравните грижи</span>
         <span class="sub-meta" id="subExercisesMeta"></span>
         <span class="sub-open">Отвори упражненията →</span>
       </a>
       <a class="sub-card hidden" id="subExtra" href="#">
         <span class="sub-name">Допълнителна информация</span>
-        <span class="sub-desc" id="subExtraDesc">Управление на здравните грижи</span>
         <span class="sub-meta" id="subExtraMeta"></span>
         <span class="sub-open">Отвори материалите →</span>
       </a>
@@ -430,7 +425,6 @@
       <div class="score-so-far" id="scoreSoFar"></div>
     </div>
     <p class="test-title" id="quizTitle"></p>
-    <p class="disc-page-subtitle">Управление на здравните грижи</p>
     <div class="progress-row">
       <div class="progress-label" id="progressLabel"></div>
       <div class="bar" role="progressbar" aria-label="Напредък" aria-valuemin="0" aria-valuemax="20" id="progressBar"><i id="progressFill"></i></div>
@@ -466,7 +460,6 @@
         <div class="ring-text"><div class="big" id="scoreBig"></div><div class="pct" id="scorePct"></div></div>
       </div>
       <h2 id="resultTitle"></h2>
-      <p class="disc-page-subtitle">Управление на здравните грижи</p>
       <p id="resultText"></p>
     </div>
     <div class="review" id="review"></div>
@@ -491,7 +484,6 @@
     </div>
     <p class="test-title" id="readerKicker"></p>
     <h2 class="view-title" id="readerTitle"></h2>
-    <p class="disc-page-subtitle">Управление на здравните грижи</p>
     <div class="dl-row"><button class="dl-btn" type="button" id="btnDownloadLecture">↓ Свали (.txt)</button></div>
     <div class="progress-row">
       <div class="progress-label" id="slideLabel"></div>
@@ -528,14 +520,12 @@
     </div>
     <p class="test-title">Книга · Здравноосигурителни системи</p>
     <h2 class="view-title" id="bookTitle"></h2>
-    <p class="disc-page-subtitle">Управление на здравните грижи</p>
     <div class="dl-row"><button class="dl-btn" type="button" id="btnDownloadBook">↓ Свали книгата (.txt)</button></div>
     <div class="book-meta">
       <p><strong>Автори:</strong> <span id="bookAuthors"></span></p>
       <p id="bookPublisher"></p>
     </div>
     <h3 class="view-title" style="font-size:1.35rem">Съдържание</h3>
-    <p class="view-sub section-subtitle">Управление на здравните грижи</p>
     <ul class="chapters" id="bookChapters"></ul>
     <div class="progress-row">
       <div class="progress-label" id="bookPageLabel"></div>
@@ -570,13 +560,11 @@
     </div>
     <p class="test-title" id="extraKicker"></p>
     <h2 class="view-title" id="extraTitle"></h2>
-    <p class="disc-page-subtitle">Управление на здравните грижи</p>
     <div class="book-meta" id="extraNoteWrap"><p id="extraNote"></p></div>
     <div class="dl-row"><button class="dl-btn" type="button" id="btnDownloadExtra">↓ Свали (.txt)</button></div>
     <div id="extraPages">
       <div id="extraChaptersWrap" class="hidden">
         <h3 class="view-title" style="font-size:1.35rem">Съдържание</h3>
-        <p class="view-sub section-subtitle">Управление на здравните грижи</p>
         <ul class="chapters" id="extraChapters"></ul>
       </div>
       <div class="progress-row">
@@ -620,7 +608,6 @@
     </div>
     <p class="test-title" id="exerciseKicker"></p>
     <h2 class="view-title" id="exerciseTitle"></h2>
-    <p class="disc-page-subtitle">Управление на здравните грижи</p>
     <p class="view-sub" id="exerciseSource"></p>
     <div class="dl-row"><button class="dl-btn" type="button" id="btnDownloadExercise">↓ Свали упражнението (.txt)</button></div>
     <div class="task-list" id="exerciseTasks"></div>
@@ -923,7 +910,6 @@ function mixedCard(di, withDisc){
   card.appendChild(el("span","num",""+size));
   card.appendChild(el("span","kicker",(withDisc ? disc.name+" · " : "")+"Смесен тест"));
   card.appendChild(el("h3",null,topic ? "Смесен тест от всички теми" : "Смесен тест от всички лекции"));
-  card.appendChild(el("p","section-subtitle","Управление на здравните грижи"));
   var m=el("span","meta");
   m.appendChild(el("span",null,size+" въпроса · "+bankLabel(disc)));
   m.appendChild(el("span","start","Генерирай тест →"));
@@ -936,7 +922,6 @@ function chapterTestCard(di, pool, withDisc){
   card.appendChild(el("span","num", numLabel(pool.num)));
   card.appendChild(el("span","kicker",(withDisc ? disc.name+" · " : "")+"Тест по глава "+pool.num));
   card.appendChild(el("h3",null,"Глава "+pool.num+". "+pool.title));
-  card.appendChild(el("p","section-subtitle","Управление на здравните грижи"));
   var m=el("span","meta");
   m.appendChild(el("span",null,"20 въпроса · банка от "+pool.questions.length));
   m.appendChild(el("span","start","Генерирай тест →"));
@@ -949,7 +934,6 @@ function exerciseCard(di, ex, withDisc){
   card.appendChild(el("span","num", numLabel(ex.num)));
   card.appendChild(el("span","kicker",(withDisc ? disc.name+" · " : "")+"Практическо упражнение №"+ex.num));
   card.appendChild(el("h3",null,ex.title));
-  card.appendChild(el("p","section-subtitle","Управление на здравните грижи"));
   var m=el("span","meta");
   m.appendChild(el("span",null,plural(ex.tasks.length,"задача","задачи")));
   m.appendChild(downloadButton("Свали упражнението: "+ex.title,function(){ downloadExercise(disc,ex); }));
@@ -963,7 +947,6 @@ function lectureCard(di, li, withDisc){
   card.appendChild(el("span","num", numLabel(lec.num)));
   card.appendChild(el("span","kicker",(withDisc ? disc.name+" · " : "")+(chapter ? "Глава" : lecLabel(lec,disc))));
   card.appendChild(el("h3",null,lecFullTitle(lec,disc)));
-  card.appendChild(el("p","section-subtitle","Управление на здравните грижи"));
   var m=el("span","meta");
   m.appendChild(el("span",null,pagesLabel(disc,lec.pages.length)));
   m.appendChild(downloadButton("Свали: "+lecLabel(lec,disc)+" – "+cleanTitle(lec.title),function(){ downloadLecture(disc,lec); }));
@@ -977,7 +960,6 @@ function konspektCard(di, withDisc){
   card.appendChild(el("span","num",""+kon.topics.length));
   card.appendChild(el("span","kicker",(withDisc ? disc.name+" · " : "")+"Конспект"));
   card.appendChild(el("h3",null,kon.title));
-  card.appendChild(el("p","section-subtitle","Управление на здравните грижи"));
   var m=el("span","meta");
   m.appendChild(el("span",null,konspektLabel(disc)));
   m.appendChild(el("span","start","Отвори конспекта →"));
@@ -990,7 +972,6 @@ function bookCard(di, withDisc){
   card.appendChild(el("span","num","§"));
   card.appendChild(el("span","kicker",(withDisc ? disc.name+" · " : "")+"Книга"));
   card.appendChild(el("h3",null,"България: Анализ на здравната система 2018"));
-  card.appendChild(el("p","section-subtitle","Управление на здравните грижи"));
   var m=el("span","meta");
   m.appendChild(el("span",null,"320 страници"));
   m.appendChild(downloadButton("Свали книгата: България: Анализ на здравната система 2018",function(){ downloadBook(); }));
@@ -1004,7 +985,6 @@ function extraCard(di, item, withDisc){
   card.appendChild(el("span","num", item.type==="cases" ? ""+(item.caseCount||"") : item.type==="table" ? ""+(item.num||"") : ""+(item.pageCount||"")));
   card.appendChild(el("span","kicker",(withDisc ? disc.name+" · " : "")+extraTypeLabel(item)));
   card.appendChild(el("h3",null,item.title));
-  card.appendChild(el("p","section-subtitle","Управление на здравните грижи"));
   var m=el("span","meta");
   m.appendChild(el("span",null,extraItemMeta(item)));
   m.appendChild(downloadButton("Свали: "+item.title,function(){ downloadExtra(disc,item); }));
@@ -1307,7 +1287,6 @@ function renderKonspekt(disc){
   var card=el("article","konspekt-card");
   card.appendChild(el("p","test-title","Конспект · "+disc.name));
   card.appendChild(el("h3",null,kon.title));
-  card.appendChild(el("p","konspekt-sub section-subtitle","Управление на здравните грижи"));
   if (kon.subtitle && kon.provisional){
     var noteP=el("p","konspekt-sub konspekt-note");
     noteP.appendChild(el("b",null,"Важно: "));
@@ -1753,7 +1732,6 @@ function showResult(){
   var review=$("review"); review.innerHTML="";
   var wrongCount=total-score;
   review.appendChild(el("h3",null,"Преглед на всички въпроси ("+total+")"));
-  review.appendChild(el("p","sub section-subtitle","Управление на здравните грижи"));
   review.appendChild(el("p","sub","Верни: "+score+" от "+total+" ("+pct+"%) · Грешки: "+wrongCount+
     ". За всеки въпрос: твоят отговор, верният отговор, обяснението и източникът. "+
     "След прегледа можеш да генерираш нов тест с бутона най-долу."));
