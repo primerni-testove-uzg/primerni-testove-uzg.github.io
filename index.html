@@ -2375,8 +2375,17 @@ function countTest(disc,pct){
    грешка -> готов за следващия тест; първо вярно повторение -> отлага
    се с два теста; второ вярно повторение -> напуска опашката; нова
    грешка -> отново готов за следващия тест. В обикновения тест до
-   една четвърт от въпросите са готови за повторение грешки, смесени
-   с нови (при тест по глава — само грешки от същата глава). Няма
+   половината от въпросите са готови за повторение грешки, а
+   останалите са нов материал (при тест по глава — само грешки от
+   същата глава). Ако готовите грешки са повече от половината,
+   влизат най-старите до половината, а останалите чакат и се
+   разпределят в по-следващите тестове — пак до половината във
+   всеки, така че всеки тест носи и нов материал, тестовете не се
+   повтарят изцяло и се обхваща повече материал въпреки грешките
+   (напр. 10 грешки от 20 -> следващият тест е 10 грешни + 10 нови;
+   при повече грешки излишъкът минава в по-следващите тестове).
+   Чакащите грешки са с по-ранен срок от новосбърканите, затова в
+   следващия тест влизат преди тях. Няма
    отделен раздел или тест само от грешките — повторението става
    невидимо, в обикновените тестове. */
 var MISTAKES_KEY="uzg-greshki-v1";
@@ -2406,20 +2415,63 @@ function splitMistakeKey(key){
   if(isNaN(qi) || qi<0) return null;
   return {pk:String(key).slice(0,i), qi:qi};
 }
+function pooledQuestion(pool,qi,key,repeat){
+  var src=pool.questions[qi];
+  var order=shuffle(src.o.map(function(_,oi){ return oi; }));
+  var q={
+    q:src.q, e:src.e,
+    o:order.map(function(oi){ return src.o[oi]; }),
+    a:order.indexOf(src.a),
+    lecId:poolKey(pool), lecNum:pool.num, lecTitle:pool.title, lecKind:pool.kind||null,
+    key:key
+  };
+  if(repeat) q.repeat=true;
+  return q;
+}
 function mistakeQuestion(disc,key){
   var parts=splitMistakeKey(key);
   if(!parts) return null;
   var pool=mistakePool(disc,parts.pk);
   if(!pool || parts.qi>=pool.questions.length) return null;
-  var src=pool.questions[parts.qi];
-  var order=shuffle(src.o.map(function(_,oi){ return oi; }));
-  return {
-    q:src.q, e:src.e,
-    o:order.map(function(oi){ return src.o[oi]; }),
-    a:order.indexOf(src.a),
-    lecId:parts.pk, lecNum:pool.num, lecTitle:pool.title, lecKind:pool.kind||null,
-    key:key, repeat:true
-  };
+  return pooledQuestion(pool,parts.qi,key,true);
+}
+function markSeen(disc,key){
+  var parts=splitMistakeKey(key);
+  if(!parts) return;
+  if(!seenPools[disc.id]) seenPools[disc.id]={};
+  if(!seenPools[disc.id][parts.pk]) seenPools[disc.id][parts.pk]={};
+  seenPools[disc.id][parts.pk][parts.qi]=true;
+}
+function unmarkSeen(disc,key){
+  var parts=splitMistakeKey(key);
+  if(!parts) return;
+  if(seenPools[disc.id] && seenPools[disc.id][parts.pk])
+    delete seenPools[disc.id][parts.pk][parts.qi];
+}
+/* Нов въпрос извън опашката с грешки: предпочита същата лекция/глава
+   и непоказван в сесията, за да се обхваща повече нов материал. */
+function freshQuestion(disc,poolPk,preferPk,excluded){
+  var candidates=[];
+  (disc.tests||[]).forEach(function(pool){
+    var pk=poolKey(pool);
+    if(poolPk && pk!==poolPk) return;
+    pool.questions.forEach(function(_,qi){
+      var key=pk+":"+qi;
+      if(excluded[key]) return;
+      var seen=!!(seenPools[disc.id] && seenPools[disc.id][pk] && seenPools[disc.id][pk][qi]);
+      var last=!!(lastTestKeys[disc.id] && lastTestKeys[disc.id][key]);
+      candidates.push({
+        pool:pool, qi:qi, key:key,
+        score:(pk===preferPk ? 0 : 4)+(seen ? 2 : 0)+(last ? 1 : 0)
+      });
+    });
+  });
+  if(!candidates.length) return null;
+  shuffle(candidates);
+  candidates.sort(function(a,b){ return a.score-b.score; });
+  var pick=candidates[0];
+  markSeen(disc,pick.key);
+  return pooledQuestion(pick.pool,pick.qi,pick.key,false);
 }
 function mistakesFor(disc){
   var data=loadMistakes();
@@ -2447,38 +2499,71 @@ function mistakesFor(disc){
 function injectDueQuestions(disc,questions,poolPk){
   var total=questions.length;
   if(!total) return questions;
-  var cap=Math.max(1,Math.floor(total/4));
-  var due=mistakesFor(disc).filter(function(m){
-    return m.ready && (!poolPk || m.pk===poolPk);
+  /* До половината грешки, поне половината нов материал. Готовите
+     грешки идват подредени по срок (най-старите първи), затова
+     излишъкът над половината просто чака следващите тестове и се
+     разпределя в тях, вместо да измести новия материал сега. */
+  var cap=Math.max(1,Math.floor(total/2));
+  var queued=mistakesFor(disc).filter(function(m){
+    return !poolPk || m.pk===poolPk;
   });
-  if(!due.length) return questions;
-  var existing={};
-  questions.forEach(function(q){ existing[q.key]=q; });
-  var chosen=0;
-  due.forEach(function(m){
-    if(chosen>=cap) return;
-    if(existing[m.key]){ existing[m.key].repeat=true; chosen++; return; }
+  if(!queued.length) return questions;
+  var queuedKeys={}, due=[];
+  queued.forEach(function(m){
+    queuedKeys[m.key]=true;
+    if(m.ready) due.push(m);
+  });
+  var chosen=due.slice(0,cap), chosenKeys={};
+  chosen.forEach(function(m){ chosenKeys[m.key]=true; });
+  var changed=false;
+  /* Въпрос от опашката, който не е сред избраните за този тест
+     (излишък над половината или още не му е дошъл срокът), не влиза
+     сега дори генераторът случайно да го е избрал — заменя се с нов
+     въпрос извън опашката, за да остане поне половината нов
+     материал и да се спазят интервалите. */
+  questions.forEach(function(q,i){
+    if(!q.key || !queuedKeys[q.key] || chosenKeys[q.key]) return;
+    var excluded={};
+    questions.forEach(function(other){ if(other.key) excluded[other.key]=true; });
+    Object.keys(queuedKeys).forEach(function(key){ excluded[key]=true; });
+    var parts=splitMistakeKey(q.key);
+    var fresh=freshQuestion(disc,poolPk,parts ? parts.pk : null,excluded);
+    if(fresh){ questions[i]=fresh; changed=true; }
+    else q.repeat=true; /* банката няма нов материал извън опашката */
+  });
+  var present={};
+  questions.forEach(function(q){
+    if(q.key && chosenKeys[q.key]){ q.repeat=true; present[q.key]=true; }
+  });
+  chosen.forEach(function(m){
+    if(present[m.key]) return;
     var candidate=mistakeQuestion(disc,m.key);
     if(!candidate) return;
-    var samePool=[], anyPool=[];
+    var overflowSpots=[], samePool=[], anyPool=[];
     questions.forEach(function(q,i){
+      if(q.key && queuedKeys[q.key] && !chosenKeys[q.key]){
+        overflowSpots.push(i); return;
+      }
       if(q.repeat) return;
       anyPool.push(i);
       var parts=splitMistakeKey(q.key);
       if(parts && parts.pk===m.pk) samePool.push(i);
     });
-    var spots=samePool.length ? samePool : anyPool;
+    var spots=overflowSpots.length ? overflowSpots
+      : (samePool.length ? samePool : anyPool);
     if(!spots.length) return;
     var idx=spots[Math.floor(Math.random()*spots.length)];
+    var replaced=questions[idx];
     questions[idx]=candidate;
-    existing[candidate.key]=candidate;
-    chosen++;
-    if(!seenPools[disc.id]) seenPools[disc.id]={};
-    if(!seenPools[disc.id][m.pk]) seenPools[disc.id][m.pk]={};
-    var parts=splitMistakeKey(m.key);
-    if(parts) seenPools[disc.id][m.pk][parts.qi]=true;
+    present[m.key]=true;
+    changed=true;
+    /* Замененият нов въпрос не е показван — връща се в непоказаните,
+       за да може да влезе като нов материал в следващ тест. */
+    if(replaced.key && !queuedKeys[replaced.key])
+      unmarkSeen(disc,replaced.key);
+    markSeen(disc,m.key);
   });
-  if(chosen) shuffle(questions);
+  if(changed) shuffle(questions);
   return questions;
 }
 function updateMistakeQueue(disc){
