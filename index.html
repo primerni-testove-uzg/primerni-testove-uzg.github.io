@@ -440,6 +440,13 @@
   .confirm-row p{margin:0;flex:1;min-width:min(240px,100%)}
   .confirm-yes{background:var(--red);color:#fff;border:none;border-radius:999px;padding:11px 20px;font-weight:800}
   .confirm-no{background:var(--surface);color:var(--ink);border:2px solid var(--line);border-radius:999px;padding:9px 20px;font-weight:800}
+
+  /* Въпросите от тестовете не се маркират и не се копират; лекциите и конспектите остават свободни. */
+  #quiz, #result, .hist-review,
+  #quiz *, #result *, .hist-review *{
+    user-select:none;
+    -webkit-user-select:none;
+  }
 </style>
 </head>
 <body>
@@ -3398,6 +3405,22 @@ router();
       });
     }
   } catch (e) { /* service workers unsupported; page still works */ }
+})();
+</script>
+<script>
+/* Копирането и десният бутон се блокират само върху екрана с теста,
+   прегледа на резултата и разгънатия преглед в „Моите резултати“. */
+(function(){
+  function fromQuestions(e){
+    var t=e.target;
+    return !!(t && t.closest && t.closest("#quiz, #result, .hist-review"));
+  }
+  document.addEventListener("copy", function(e){
+    if(fromQuestions(e)) e.preventDefault();
+  });
+  document.addEventListener("contextmenu", function(e){
+    if(fromQuestions(e)) e.preventDefault();
+  });
 })();
 </script>
 </body>
