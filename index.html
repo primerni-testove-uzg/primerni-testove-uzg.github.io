@@ -2027,6 +2027,11 @@ function renderQuestion(){
   btn.textContent=last ? "Предай теста →" : "Следващ въпрос →";
   btn.disabled=false;
   $("btnPrevQ").disabled=state.idx===0;
+  updateHint();
+}
+function updateHint(){
+  var total=state.questions.length;
+  var last=state.idx===total-1;
   var unanswered=total-answeredCount();
   $("hint").textContent=last
     ? (unanswered
@@ -2039,6 +2044,7 @@ function select(i){
   state.selected=i;
   state.answers[state.idx]=i;
   updateAnsweredCounter();
+  updateHint();
   var opts=$("options").children;
   for(var k=0;k<opts.length;k++){
     opts[k].classList.toggle("selected",k===i);
